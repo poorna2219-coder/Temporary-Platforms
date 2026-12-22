@@ -150,6 +150,7 @@ class NeonVoidGame {
       this._updateSimulation(dt, elapsedTime);
     }
 
+    this.display.updateEffects(dt);
     this.input.endFrame();
   }
 
@@ -220,6 +221,7 @@ class NeonVoidGame {
       this.levelTimer = Math.max(0, this.levelTimer - dt);
       if (this.levelTimer <= 0) {
         this.player.stability = 0;
+        this.audio.playDefeat();
         this.stateManager.setState(GAME_STATES.GAME_OVER, {
           sectorCode: level.code,
           reason: 'Dimensional collapse: Sector timer expired.',
@@ -235,7 +237,11 @@ class NeonVoidGame {
       this.physicsAccumulator -= stepDt;
 
       // 1. Apply input forces & gravity
+      const prevVy = this.player.vy;
       this.player.updateInputAndForces(stepDt, this.input, this.physics);
+      if (prevVy >= 0 && this.player.vy < -300) {
+        this.audio.playJump();
+      }
 
       // 2. Integrate X and resolve horizontal AABB collisions
       this.physics.integrateX(this.player, stepDt);
@@ -249,6 +255,8 @@ class NeonVoidGame {
       if (verticalResult.landed && verticalResult.landedPlatform?.isTemporary) {
         if (this.platforms.triggerTemporaryUse(verticalResult.landedPlatform)) {
           this.score += 100;
+          this.audio.playPlatformDestroy();
+          this.display.triggerShake(3, 0.1);
         }
       }
 
@@ -270,6 +278,7 @@ class NeonVoidGame {
           return;
         }
         this.player.stability = 0;
+        this.audio.playDefeat();
         this.stateManager.setState(GAME_STATES.GAME_OVER, {
           sectorCode: level.code,
           reason: 'Fell beyond the collapsing void boundary.',
@@ -285,7 +294,8 @@ class NeonVoidGame {
       if (hitHazard) {
         this.deaths += 1;
         this._pendingDeathReason = 'Contacted an unstable dimensional hazard.';
-        this.audio.playDenied();
+        this.audio.playHazardHit();
+        this.display.triggerShake(7, 0.22);
         this.player.startDeath();
         return;
       }
@@ -310,7 +320,9 @@ class NeonVoidGame {
           deaths: this.deaths,
         });
         this.score += results.totalScore;
+        this.audio.playPortal();
         this.audio.playReward();
+        this.display.triggerShake(4, 0.15);
         this.stateManager.setState(GAME_STATES.LEVEL_COMPLETE, {
           sectorCode: level.code,
           completionTime: this.sectorElapsed,
@@ -346,7 +358,7 @@ class NeonVoidGame {
     this.display.beginFrame();
     const { ctx } = this.display;
 
-    this.display.renderBackdrop(elapsedTime);
+    this.display.renderBackdrop(elapsedTime, this.player.x);
     this.platforms.render(ctx, elapsedTime);
     this.hazards.render(ctx, elapsedTime);
     this.levels.renderPortal(ctx, elapsedTime);

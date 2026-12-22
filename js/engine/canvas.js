@@ -29,6 +29,8 @@ export class ResponsiveCanvas {
       { x: 1075, y: 245, radius: 112, speed: -0.36, colorPrimary: THEME.cyan, colorSecondary: THEME.magenta },
       { x: 640, y: 590, radius: 70, speed: 0.52, colorPrimary: THEME.magenta, colorSecondary: THEME.purple },
     ];
+    this.shakeTimer = 0;
+    this.shakeIntensity = 0;
     this._onResize = () => this.resize();
     this._resizeObserver = null;
 
@@ -63,11 +65,32 @@ export class ResponsiveCanvas {
     this.scaleY = this.canvas.height / this.logicalHeight;
   }
 
+  triggerShake(intensity = 6, duration = 0.18) {
+    this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
+    this.shakeTimer = Math.max(this.shakeTimer, duration);
+  }
+
+  updateEffects(dt) {
+    if (this.shakeTimer > 0) {
+      this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      if (this.shakeTimer === 0) {
+        this.shakeIntensity = 0;
+      }
+    }
+  }
+
   /**
-   * Reset transform to map logical 2D coordinates (0..1280, 0..720) to physical pixels.
+   * Reset transform to map logical 2D coordinates (0..1280, 0..720) to physical pixels,
+   * applying subtle screen shake when active.
    */
   beginFrame() {
-    this.ctx.setTransform(this.scaleX, 0, 0, this.scaleY, 0, 0);
+    let ox = 0;
+    let oy = 0;
+    if (this.shakeTimer > 0) {
+      ox = (Math.random() - 0.5) * 2 * this.shakeIntensity;
+      oy = (Math.random() - 0.5) * 2 * this.shakeIntensity;
+    }
+    this.ctx.setTransform(this.scaleX, 0, 0, this.scaleY, ox * this.scaleX, oy * this.scaleY);
   }
 
   /**
@@ -81,9 +104,9 @@ export class ResponsiveCanvas {
   }
 
   /**
-   * Render the dark space backdrop, nebula accents, starfield, and coordinate grid.
+   * Render the dark space backdrop, nebula accents, parallax starfield, and coordinate grid.
    */
-  renderBackdrop(elapsedTime = 0) {
+  renderBackdrop(elapsedTime = 0, parallaxX = 0) {
     const { ctx, logicalWidth: w, logicalHeight: h } = this;
 
     // Deep space vertical gradient
@@ -107,14 +130,15 @@ export class ResponsiveCanvas {
     ctx.fillStyle = cyanGlow;
     ctx.fillRect(0, 0, w, h);
 
-    // Starfield particles
+    // Starfield particles with subtle horizontal parallax
     for (const star of this.stars) {
       const twinkle = 0.45 + 0.55 * Math.sin(elapsedTime * star.twinkleSpeed + star.phase);
       const alpha = star.baseAlpha * twinkle;
+      const sx = ((star.x - parallaxX * (star.size > 1.5 ? 0.04 : 0.02)) % w + w) % w;
       ctx.fillStyle = star.cyan
         ? `rgba(0, 240, 255, ${alpha.toFixed(3)})`
         : `rgba(205, 160, 255, ${alpha.toFixed(3)})`;
-      ctx.fillRect(star.x, star.y, star.size, star.size);
+      ctx.fillRect(sx, star.y, star.size, star.size);
     }
 
     // Floating cosmic particles
