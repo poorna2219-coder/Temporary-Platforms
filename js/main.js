@@ -10,6 +10,7 @@ import { LevelManager } from './modules/levels.js';
 import { PhysicsSystem } from './modules/physics.js';
 import { PlatformManager } from './modules/platforms.js';
 import { Player } from './modules/player.js';
+import { ProgressionManager } from './modules/progression.js';
 import { UIManager } from './modules/ui.js';
 
 /**
@@ -29,9 +30,11 @@ class NeonVoidGame {
     this.hazards = new HazardManager();
     this.player = new Player();
     this.levels = new LevelManager();
+    this.progression = new ProgressionManager();
     this.fixedDt = 1 / 120;
     this.physicsAccumulator = 0;
     this.levelTimer = null;
+    this.sectorElapsed = 0;
     this.activeCheckpoint = null;
     this.score = 0;
     this.deaths = 0;
@@ -75,6 +78,7 @@ class NeonVoidGame {
       player: this.player,
     });
     this.levelTimer = typeof level.timeLimit === 'number' ? level.timeLimit : null;
+    this.sectorElapsed = 0;
     this.activeCheckpoint = null;
     for (const cp of level.checkpoints ?? []) {
       cp.activated = false;
@@ -151,6 +155,7 @@ class NeonVoidGame {
 
   _updateSimulation(dt, elapsedTime) {
     const level = this.levels.getCurrentLevel();
+    this.sectorElapsed += dt;
 
     // If player is playing death shatter animation, advance it before respawn/game over
     if (this.player.isDying) {
@@ -297,9 +302,19 @@ class NeonVoidGame {
       // 7. Sector exit portal check (supports single or dual destination targets)
       const portals = this.levels.getPortals();
       if (portals.some((portal) => this.collision.isInsidePortal(this.player, portal))) {
-        this.score += 500;
+        const results = this.progression.evaluateRun({
+          sectorId: level.id,
+          completionTime: this.sectorElapsed,
+          platformsCreated: this.platforms.usageCount,
+          platformsUsed: this.platforms.usedCount,
+          deaths: this.deaths,
+        });
+        this.score += results.totalScore;
+        this.audio.playReward();
         this.stateManager.setState(GAME_STATES.LEVEL_COMPLETE, {
           sectorCode: level.code,
+          completionTime: this.sectorElapsed,
+          results,
         });
         return;
       }

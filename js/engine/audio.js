@@ -286,6 +286,29 @@ export class AudioManager {
     osc.stop(now + 0.13);
   }
 
+  playReward() {
+    this.unlock();
+    if (!this.ctx || this.sfxMuted || this.sfxVolume <= 0) return;
+
+    const now = this.ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const t = now + idx * 0.065;
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.22, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    });
+  }
+
   destroy() {
     if (this._arpTimer !== null) {
       clearInterval(this._arpTimer);

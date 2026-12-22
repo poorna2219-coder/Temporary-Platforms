@@ -437,13 +437,33 @@
         </section>
 
         <!-- LEVEL COMPLETE -->
-        <section id="screen-level-complete" class="state-overlay" role="dialog" aria-label="Sector Cleared">
-          <div class="panel-card compact">
+        <!-- LEVEL COMPLETE / RESULTS SCREEN -->
+        <section id="screen-level-complete" class="state-overlay" role="dialog" aria-label="Sector Results">
+          <div class="panel-card">
             <p class="eyebrow">RIFT STABILIZED</p>
             <h2 class="state-heading cyan">SECTOR COMPLETE</h2>
             <p id="level-complete-meta" class="panel-desc">Sector 01 stabilized.</p>
+
+            <div id="results-stars" class="results-stars" aria-label="Star Rating">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+            </div>
+
+            <div id="results-breakdown" class="results-breakdown">
+              <div class="res-row"><span>PORTAL REACHED</span><span id="res-portal">+500</span></div>
+              <div class="res-row"><span>SPEED BONUS</span><span id="res-speed">+0</span></div>
+              <div class="res-row"><span>PLATFORM EFFICIENCY</span><span id="res-efficiency">+0</span></div>
+              <div class="res-row danger"><span>DEATH PENALTY</span><span id="res-penalty">-0</span></div>
+              <div class="res-row total"><span>TOTAL SCORE</span><span id="res-total">0</span></div>
+              <div class="res-row meta"><span>BEST SCORE / BEST TIME</span><span id="res-best">0 // --.-s</span></div>
+            </div>
+
+            <div id="results-achievements" class="results-achievements hidden"></div>
+
             <div class="action-stack">
               <button id="btn-next-level" class="neon-btn primary" type="button">NEXT SECTOR</button>
+              <button id="btn-replay-level" class="neon-btn secondary" type="button">REPLAY SECTOR</button>
               <button id="btn-menu-complete" class="neon-btn ghost" type="button">MAIN MENU</button>
               <div class="setting-row">
                 <div class="setting-meta">

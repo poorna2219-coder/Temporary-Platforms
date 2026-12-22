@@ -80,6 +80,7 @@ export class UIManager {
     this._bindButton('btn-restart-pause', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-menu-pause', () => this.actions.onMainMenu?.());
     this._bindButton('btn-next-level', () => this.actions.onNextLevel?.(), true);
+    this._bindButton('btn-replay-level', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-menu-complete', () => this.actions.onMainMenu?.());
     this._bindButton('btn-retry', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-menu-gameover', () => this.actions.onMainMenu?.());
@@ -235,12 +236,50 @@ export class UIManager {
 
     if (state === GAME_STATES.LEVEL_COMPLETE && this.levelCompleteMeta) {
       const label = metadata.sectorCode || 'Sector';
-      this.levelCompleteMeta.textContent = `${label} stabilized. Ready for next dimensional jump.`;
+      this.levelCompleteMeta.textContent = `${label} stabilized in ${(metadata.completionTime ?? 0).toFixed(1)}s.`;
+      this._renderResults(metadata.results);
     }
 
     if (state === GAME_STATES.GAME_OVER && this.gameOverMeta) {
       this.gameOverMeta.textContent =
         metadata.reason || 'Dimensional collapse terminated the run.';
+    }
+  }
+
+  _renderResults(results) {
+    if (!results) return;
+
+    const starEls = document.querySelectorAll('#results-stars .star');
+    starEls.forEach((el, idx) => {
+      el.classList.toggle('earned', idx < results.stars);
+    });
+
+    const setTxt = (id, txt) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    };
+
+    setTxt('res-portal', `+${results.portalPoints}`);
+    setTxt('res-speed', `+${results.speedBonus}`);
+    setTxt('res-efficiency', `+${results.efficiencyBonus}`);
+    setTxt('res-penalty', `-${results.deathPenalty}`);
+    setTxt('res-total', String(results.totalScore));
+    setTxt(
+      'res-best',
+      `${results.bestScore} // ${results.bestTime !== null ? results.bestTime.toFixed(1) + 's' : '--.-s'}`
+    );
+
+    const achBox = document.getElementById('results-achievements');
+    if (achBox) {
+      if (results.newlyUnlocked && results.newlyUnlocked.length > 0) {
+        achBox.classList.remove('hidden');
+        achBox.innerHTML = results.newlyUnlocked
+          .map((a) => `<span class="ach-badge" title="${a.desc}">★ ${a.title}</span>`)
+          .join('');
+      } else {
+        achBox.classList.add('hidden');
+        achBox.innerHTML = '';
+      }
     }
   }
 

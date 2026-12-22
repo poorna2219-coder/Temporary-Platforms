@@ -601,6 +601,82 @@ body {
   box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
 }
 
+/* Results Screen */
+.results-stars {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+.results-stars .star {
+  color: rgba(152, 162, 200, 0.25);
+  transition: color 0.25s ease, text-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.results-stars .star.earned {
+  color: var(--cyan);
+  text-shadow: 0 0 16px rgba(0, 240, 255, 0.85), 0 0 28px rgba(176, 38, 255, 0.65);
+  transform: scale(1.1);
+}
+
+.results-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(12, 10, 34, 0.78);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.res-row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+}
+
+.res-row.danger {
+  color: var(--magenta);
+}
+
+.res-row.total {
+  padding-top: 6px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(176, 38, 255, 0.35);
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.res-row.meta {
+  font-size: 11px;
+  color: var(--text-primary);
+}
+
+.results-achievements {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.ach-badge {
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--purple);
+  background: rgba(176, 38, 255, 0.2);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  box-shadow: 0 0 12px rgba(176, 38, 255, 0.35);
+}
+
 /* Credits */
 .credits-box {
   margin: 12px 0 22px;
