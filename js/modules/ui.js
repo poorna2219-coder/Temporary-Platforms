@@ -12,6 +12,7 @@ export class UIManager {
     this.hudBar = document.getElementById('hud-bar');
     this.hudSector = document.getElementById('hud-sector');
     this.hudState = document.getElementById('hud-state');
+    this.hudEnergy = document.getElementById('hud-energy');
     this.hudStability = document.getElementById('hud-stability');
 
     this.levelCompleteMeta = document.getElementById('level-complete-meta');
@@ -35,6 +36,7 @@ export class UIManager {
     this._boundClicks = [];
     this._bindButtons();
     this._bindAudioSettings();
+    this._bindDifficultySettings();
     this._bindLevelSelect();
     this._bindHoverSounds();
   }
@@ -74,6 +76,24 @@ export class UIManager {
     this._bindButton('btn-menu-complete', () => this.actions.onMainMenu?.());
     this._bindButton('btn-retry', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-menu-gameover', () => this.actions.onMainMenu?.());
+  }
+
+  _bindDifficultySettings() {
+    const diffBtns = document.querySelectorAll('.diff-btn[data-difficulty]');
+    const diffVal = document.getElementById('val-difficulty');
+    for (const btn of diffBtns) {
+      const handler = () => {
+        const diff = btn.getAttribute('data-difficulty') || 'NORMAL';
+        this.audio?.playClick();
+        for (const b of diffBtns) {
+          b.classList.toggle('active', b === btn);
+        }
+        if (diffVal) diffVal.textContent = diff;
+        this.actions.onSetDifficulty?.(diff);
+      };
+      btn.addEventListener('click', handler);
+      this._boundClicks.push({ el: btn, handler });
+    }
   }
 
   _bindHoverSounds() {
@@ -217,12 +237,17 @@ export class UIManager {
     }
   }
 
-  updateHud({ sectorCode, state, stability }) {
+  updateHud({ sectorCode, state, stability, energyPercent, lowEnergy }) {
     if (sectorCode && this.hudSector) {
       this.hudSector.textContent = sectorCode;
     }
     if (state && this.hudState) {
       this.hudState.textContent = state;
+    }
+    if (typeof energyPercent === 'number' && this.hudEnergy) {
+      this.hudEnergy.textContent = `${energyPercent}%`;
+      this.hudEnergy.classList.toggle('hud-low-energy', Boolean(lowEnergy));
+      this.hudEnergy.classList.toggle('hud-cyan', !lowEnergy);
     }
     if (typeof stability === 'number' && this.hudStability) {
       this.hudStability.textContent = `${Math.max(0, Math.round(stability))}%`;
@@ -230,9 +255,12 @@ export class UIManager {
   }
 
   /**
-   * Render subtle canvas-space telemetry and Temporary Platform cooldown bar.
+   * Render subtle canvas-space telemetry, energy meter, and recharge animation.
    */
-  renderCanvasTelemetry(ctx, { fps, dt, player, state, platformCooldown = 1 }) {
+  renderCanvasTelemetry(
+    ctx,
+    { fps, dt, player, state, platformCooldown = 1, energyPercent = 100, lowEnergy = false, isRegenerating = false, elapsedTime = 0 }
+  ) {
     if (state === GAME_STATES.MAIN_MENU) return;
 
     ctx.save();
@@ -246,21 +274,46 @@ export class UIManager {
     const text = `POS (${px}, ${py})  |  DT ${ms}ms  |  ${Math.round(fps)} FPS`;
     ctx.fillText(text, 18, 704);
 
-    // [E] Temporary Platform readiness indicator
-    const barW = 130;
-    const barH = 6;
+    // [E] Platform Energy Meter & Cooldown Bar
+    const barW = 156;
+    const barH = 8;
     const barX = 1280 - barW - 18;
-    const barY = 696;
-    const ready = platformCooldown >= 1;
+    const barY = 694;
+    const ready = platformCooldown >= 1 && !lowEnergy;
 
-    ctx.fillStyle = ready ? THEME.cyan : THEME.textMuted;
     ctx.textAlign = 'right';
-    ctx.fillText(ready ? '[E] PLATFORM READY' : '[E] RECHARGING', 1280 - 18, 690);
+    if (lowEnergy) {
+      const warnPulse = 0.6 + 0.4 * Math.sin(elapsedTime * 10);
+      ctx.fillStyle = `rgba(255, 42, 133, ${warnPulse.toFixed(2)})`;
+      ctx.fillText(`LOW ENERGY (${energyPercent}%)`, 1280 - 18, 688);
+    } else {
+      ctx.fillStyle = ready ? THEME.cyan : THEME.purple;
+      ctx.fillText(
+        ready ? `[E] ENERGY ${energyPercent}%` : `RECHARGING ${energyPercent}%`,
+        1280 - 18,
+        688
+      );
+    }
 
-    ctx.fillStyle = 'rgba(14, 16, 44, 0.85)';
+    // Energy bar background
+    ctx.fillStyle = 'rgba(14, 16, 44, 0.88)';
     ctx.fillRect(barX, barY, barW, barH);
-    ctx.fillStyle = ready ? THEME.cyan : THEME.purple;
-    ctx.fillRect(barX, barY, barW * Math.max(0, Math.min(1, platformCooldown)), barH);
+
+    // Energy fill
+    const fillW = barW * Math.max(0, Math.min(1, energyPercent / 100));
+    ctx.fillStyle = lowEnergy ? THEME.magenta : THEME.cyan;
+    ctx.fillRect(barX, barY, fillW, barH);
+
+    // Short energy recharge shimmer animation
+    if (isRegenerating && fillW > 8) {
+      const sweepX = barX + ((elapsedTime * 140) % Math.max(10, fillW - 8));
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.fillRect(sweepX, barY, 8, barH);
+    }
+
+    // Thin cooldown indicator line above energy bar
+    ctx.fillStyle = platformCooldown >= 1 ? THEME.cyan : THEME.purple;
+    ctx.fillRect(barX, barY - 3, barW * Math.max(0, Math.min(1, platformCooldown)), 2);
 
     ctx.restore();
   }

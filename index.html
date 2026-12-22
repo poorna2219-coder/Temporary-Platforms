@@ -31,6 +31,8 @@
             <span id="hud-state" class="hud-value hud-cyan">PLAYING</span>
           </div>
           <div class="hud-group hud-right">
+            <span class="hud-tag">ENERGY</span>
+            <span id="hud-energy" class="hud-value hud-cyan">100%</span>
             <span class="hud-tag">STABILITY</span>
             <span id="hud-stability" class="hud-value">100%</span>
             <button id="btn-pause-hud" class="hud-icon-btn" type="button" title="Pause (Esc / P)">
@@ -74,9 +76,31 @@
                 <span class="sector-name">FRACTURED CORE</span>
                 <span class="sector-tag">UNSTABLE // RIFT</span>
               </button>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
             </div>
             <div class="action-stack">
               <button id="btn-back-levels" class="neon-btn ghost" type="button">BACK TO MENU</button>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -90,22 +114,88 @@
               <div class="info-row">
                 <span class="info-key"><kbd>A</kbd> <kbd>D</kbd> / <kbd>&larr;</kbd> <kbd>&rarr;</kbd></span>
                 <span class="info-text">Move across neon platforms</span>
+                <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
               </div>
+            </div>
               <div class="info-row">
                 <span class="info-key"><kbd>W</kbd> / <kbd>Space</kbd> / <kbd>&uarr;</kbd></span>
                 <span class="info-text">Jump between dimensional ledges</span>
+                <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
               </div>
+            </div>
               <div class="info-row">
                 <span class="info-key"><kbd>Esc</kbd> / <kbd>P</kbd></span>
                 <span class="info-text">Pause or resume simulation</span>
+                <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
               </div>
+            </div>
               <div class="info-row">
                 <span class="info-key accent-magenta">OBJECTIVE</span>
                 <span class="info-text">Avoid magenta void rifts and reach the cyan-purple exit portal</span>
+                <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
+            </div>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
               </div>
             </div>
             <div class="action-stack">
               <button id="btn-back-howto" class="neon-btn ghost" type="button">BACK TO MENU</button>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -120,25 +210,113 @@
                 <div class="setting-meta">
                   <label for="slider-music" class="setting-label">BACKGROUND MUSIC</label>
                   <span id="val-music" class="setting-value">45%</span>
+                  <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
                 </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
+            </div>
                 <div class="setting-controls">
                   <input id="slider-music" class="neon-slider" type="range" min="0" max="100" value="45" />
                   <button id="btn-mute-music" class="mute-btn" type="button">MUTE</button>
+                  <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
                 </div>
               </div>
+            </div>
+                <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
+            </div>
               <div class="setting-row">
                 <div class="setting-meta">
                   <label for="slider-sfx" class="setting-label">SOUND EFFECTS</label>
                   <span id="val-sfx" class="setting-value">65%</span>
+                  <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
                 </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
+            </div>
                 <div class="setting-controls">
                   <input id="slider-sfx" class="neon-slider" type="range" min="0" max="100" value="65" />
                   <button id="btn-mute-sfx" class="mute-btn" type="button">MUTE</button>
+                  <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
+            </div>
+                <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
+            </div>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
                 </div>
               </div>
             </div>
             <div class="action-stack">
               <button id="btn-back-settings" class="neon-btn ghost" type="button">BACK TO MENU</button>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -154,9 +332,31 @@
               <p class="credits-line">Architecture: Modular ES6 + Delta-Time Loop</p>
               <p class="credits-line">Audio: Procedural Web Audio Synthesizer</p>
               <p class="credits-line">Visuals: Dark Space, Purple, Cyan &amp; Magenta</p>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
             </div>
             <div class="action-stack">
               <button id="btn-back-credits" class="neon-btn ghost" type="button">BACK TO MENU</button>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -171,6 +371,17 @@
               <button id="btn-resume" class="neon-btn primary" type="button">RESUME</button>
               <button id="btn-restart-pause" class="neon-btn secondary" type="button">RESTART SECTOR</button>
               <button id="btn-menu-pause" class="neon-btn ghost" type="button">MAIN MENU</button>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -184,6 +395,17 @@
             <div class="action-stack">
               <button id="btn-next-level" class="neon-btn primary" type="button">NEXT SECTOR</button>
               <button id="btn-menu-complete" class="neon-btn ghost" type="button">MAIN MENU</button>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -197,6 +419,17 @@
             <div class="action-stack">
               <button id="btn-retry" class="neon-btn primary" type="button">REBOOT SECTOR</button>
               <button id="btn-menu-gameover" class="neon-btn ghost" type="button">MAIN MENU</button>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <span class="setting-label">DIFFICULTY (PLATFORM COOLDOWN)</span>
+                  <span id="val-difficulty" class="setting-value">NORMAL</span>
+                </div>
+                <div class="difficulty-group" role="group" aria-label="Difficulty Selection">
+                  <button class="diff-btn" type="button" data-difficulty="EASY">EASY</button>
+                  <button class="diff-btn active" type="button" data-difficulty="NORMAL">NORMAL</button>
+                  <button class="diff-btn" type="button" data-difficulty="HARD">HARD</button>
+                </div>
+              </div>
             </div>
           </div>
         </section>

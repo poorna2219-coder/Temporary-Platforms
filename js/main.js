@@ -36,6 +36,7 @@ class NeonVoidGame {
       {
         onStart: () => this.startSector(0),
         onSelectSector: (idx) => this.startSector(idx),
+        onSetDifficulty: (diff) => this.platforms.setDifficulty(diff),
         onTogglePause: () => this.togglePause(),
         onResume: () => this.resumeGame(),
         onRestart: () => this.startSector(this.levels.currentIndex),
@@ -80,6 +81,8 @@ class NeonVoidGame {
       sectorCode: level.code,
       state: GAME_STATES.PLAYING,
       stability: this.player.stability,
+      energyPercent: this.platforms.getEnergyPercent(),
+      lowEnergy: this.platforms.isLowEnergy(),
     });
   }
 
@@ -228,6 +231,8 @@ class NeonVoidGame {
       sectorCode: level.code,
       state: GAME_STATES.PLAYING,
       stability: this.player.stability,
+      energyPercent: this.platforms.getEnergyPercent(),
+      lowEnergy: this.platforms.isLowEnergy(),
     });
   }
 
@@ -247,6 +252,10 @@ class NeonVoidGame {
       player: this.player,
       state: this.stateManager.getState(),
       platformCooldown: this.platforms.getCooldownProgress(),
+      energyPercent: this.platforms.getEnergyPercent(),
+      lowEnergy: this.platforms.isLowEnergy(),
+      isRegenerating: this.platforms.isRegenerating,
+      elapsedTime,
     });
   }
 

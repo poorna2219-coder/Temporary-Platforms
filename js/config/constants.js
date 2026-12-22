@@ -34,6 +34,12 @@ export const PHYSICS_CONFIG = Object.freeze({
   maxDeltaTime: 0.05, // clamp dt at 50ms to prevent frame-spike tunneling
 });
 
+export const DIFFICULTY_CONFIG = Object.freeze({
+  EASY: { label: 'EASY', platformCooldown: 0.75 },
+  NORMAL: { label: 'NORMAL', platformCooldown: 1.15 },
+  HARD: { label: 'HARD', platformCooldown: 1.65 },
+});
+
 export const THEME = Object.freeze({
   voidDeep: '#04030c',
   voidNebulaTop: '#0b0620',

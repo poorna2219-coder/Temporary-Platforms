@@ -1,8 +1,8 @@
-import { THEME } from '../config/constants.js';
+import { DIFFICULTY_CONFIG, THEME } from '../config/constants.js';
 
 /**
  * PlatformManager stores static/unstable level platforms and manages
- * the signature G0528 Temporary Platforms mechanic.
+ * the signature G0528 Temporary Platforms mechanic with an energy resource system.
  */
 export class PlatformManager {
   constructor() {
@@ -12,10 +12,35 @@ export class PlatformManager {
 
     this.tempWidth = 104;
     this.tempHeight = 16;
-    this.cooldownDuration = 1.2; // seconds
+    this.difficulty = 'NORMAL';
+    this.cooldownDuration = DIFFICULTY_CONFIG.NORMAL.platformCooldown;
     this.cooldownTimer = 0;
+
+    // Platform energy resource system
+    this.maxEnergy = 100;
+    this.energy = 100;
+    this.energyCost = 25;
+    this.energyRegenRate = 14; // energy / s
+    this.regenDelayDuration = 0.35; // brief pause after spending energy
+    this.regenDelayTimer = 0;
+    this.isRegenerating = false;
+
     this.deniedFeedback = null;
     this._tempCounter = 0;
+  }
+
+  setDifficulty(difficultyKey) {
+    const cfg = DIFFICULTY_CONFIG[difficultyKey] || DIFFICULTY_CONFIG.NORMAL;
+    this.difficulty = cfg.label;
+    this.cooldownDuration = cfg.platformCooldown;
+  }
+
+  getEnergyPercent() {
+    return Math.round((this.energy / this.maxEnergy) * 100);
+  }
+
+  isLowEnergy() {
+    return this.energy < this.energyCost;
   }
 
   load(platformDefs = []) {
@@ -31,6 +56,9 @@ export class PlatformManager {
     this.temporaryPlatforms = [];
     this.particles = [];
     this.cooldownTimer = 0;
+    this.energy = this.maxEnergy;
+    this.regenDelayTimer = 0;
+    this.isRegenerating = false;
     this.deniedFeedback = null;
   }
 
@@ -82,6 +110,11 @@ export class PlatformManager {
       return { created: false, reason: 'cooldown' };
     }
 
+    if (this.energy < this.energyCost) {
+      this._triggerDenied(candidate, 'LOW ENERGY');
+      return { created: false, reason: 'low_energy' };
+    }
+
     // Prevent creation inside solid obstacles or existing platforms
     const solids = this.getCollidable();
     for (const solid of solids) {
@@ -107,6 +140,8 @@ export class PlatformManager {
       disintegrateTimer: 0.26,
     });
 
+    this.energy = Math.max(0, this.energy - this.energyCost);
+    this.regenDelayTimer = this.regenDelayDuration;
     this.cooldownTimer = this.cooldownDuration;
     this._spawnParticles(candidate, THEME.cyan, 10, -35);
     return { created: true };
@@ -151,6 +186,17 @@ export class PlatformManager {
   update(dt, _elapsedTime) {
     if (this.cooldownTimer > 0) {
       this.cooldownTimer = Math.max(0, this.cooldownTimer - dt);
+    }
+
+    // Energy regeneration over time
+    if (this.regenDelayTimer > 0) {
+      this.regenDelayTimer = Math.max(0, this.regenDelayTimer - dt);
+      this.isRegenerating = false;
+    } else if (this.energy < this.maxEnergy) {
+      this.energy = Math.min(this.maxEnergy, this.energy + this.energyRegenRate * dt);
+      this.isRegenerating = true;
+    } else {
+      this.isRegenerating = false;
     }
 
     if (this.deniedFeedback) {
