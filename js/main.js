@@ -1,0 +1,215 @@
+import { COORDINATE_SYSTEM, GAME_STATES } from './config/constants.js';
+import { ResponsiveCanvas } from './engine/canvas.js';
+import { InputManager } from './engine/input.js';
+import { GameLoop } from './engine/loop.js';
+import { CollisionSystem } from './modules/collision.js';
+import { GameStateManager } from './modules/gameState.js';
+import { HazardManager } from './modules/hazards.js';
+import { LevelManager } from './modules/levels.js';
+import { PhysicsSystem } from './modules/physics.js';
+import { PlatformManager } from './modules/platforms.js';
+import { Player } from './modules/player.js';
+import { UIManager } from './modules/ui.js';
+
+/**
+ * Bootstrap NEON VOID: THE COLLAPSING DIMENSION (G0528) foundation.
+ */
+class NeonVoidGame {
+  constructor() {
+    const canvasEl = document.getElementById('game-canvas');
+
+    this.display = new ResponsiveCanvas(canvasEl);
+    this.input = new InputManager();
+    this.stateManager = new GameStateManager(GAME_STATES.MAIN_MENU);
+    this.physics = new PhysicsSystem();
+    this.collision = new CollisionSystem();
+    this.platforms = new PlatformManager();
+    this.hazards = new HazardManager();
+    this.player = new Player();
+    this.levels = new LevelManager();
+
+    this.ui = new UIManager({
+      onStart: () => this.startSector(0),
+      onTogglePause: () => this.togglePause(),
+      onResume: () => this.resumeGame(),
+      onRestart: () => this.startSector(this.levels.currentIndex),
+      onNextLevel: () => this.startNextSector(),
+      onMainMenu: () => this.goToMainMenu(),
+    });
+
+    this.stateManager.subscribe((nextState, _prevState, metadata) => {
+      this.ui.syncState(nextState, metadata);
+    });
+
+    // Load initial preview sector behind the Main Menu
+    this.loadSector(0);
+    this.ui.syncState(this.stateManager.getState(), {
+      sectorCode: this.levels.getCurrentLevel().code,
+    });
+
+    this.loop = new GameLoop({
+      onUpdate: (dt, elapsedTime) => this.update(dt, elapsedTime),
+      onRender: (elapsedTime) => this.render(elapsedTime),
+    });
+  }
+
+  loadSector(index) {
+    return this.levels.loadLevel(index, {
+      platformManager: this.platforms,
+      hazardManager: this.hazards,
+      player: this.player,
+    });
+  }
+
+  startSector(index) {
+    const level = this.loadSector(index);
+    this.stateManager.setState(GAME_STATES.PLAYING, {
+      sectorCode: level.code,
+    });
+    this.ui.updateHud({
+      sectorCode: level.code,
+      state: GAME_STATES.PLAYING,
+      stability: this.player.stability,
+    });
+  }
+
+  startNextSector() {
+    const nextIndex = this.levels.hasNextLevel() ? this.levels.currentIndex + 1 : 0;
+    this.startSector(nextIndex);
+  }
+
+  togglePause() {
+    const current = this.stateManager.getState();
+    if (current === GAME_STATES.PLAYING) {
+      this.stateManager.setState(GAME_STATES.PAUSED, {
+        sectorCode: this.levels.getCurrentLevel().code,
+      });
+    } else if (current === GAME_STATES.PAUSED) {
+      this.resumeGame();
+    }
+  }
+
+  resumeGame() {
+    if (this.stateManager.is(GAME_STATES.PAUSED)) {
+      this.stateManager.setState(GAME_STATES.PLAYING, {
+        sectorCode: this.levels.getCurrentLevel().code,
+      });
+    }
+  }
+
+  goToMainMenu() {
+    const level = this.loadSector(0);
+    this.stateManager.setState(GAME_STATES.MAIN_MENU, {
+      sectorCode: level.code,
+    });
+  }
+
+  update(dt, elapsedTime) {
+    const state = this.stateManager.getState();
+
+    // Global state navigation shortcuts
+    if (this.input.isPausePressed()) {
+      if (state === GAME_STATES.PLAYING || state === GAME_STATES.PAUSED) {
+        this.togglePause();
+      }
+    } else if (state === GAME_STATES.MAIN_MENU && this.input.wasPressed('Enter')) {
+      this.startSector(0);
+    }
+
+    if (state === GAME_STATES.PLAYING) {
+      this._updateSimulation(dt, elapsedTime);
+    }
+
+    this.input.endFrame();
+  }
+
+  _updateSimulation(dt, elapsedTime) {
+    const level = this.levels.getCurrentLevel();
+    const collidablePlatforms = this.platforms.getCollidable();
+
+    this.platforms.update(dt, elapsedTime);
+    this.hazards.update(dt, elapsedTime);
+
+    // 1. Apply input forces & gravity
+    this.player.updateInputAndForces(dt, this.input, this.physics);
+
+    // 2. Integrate X and resolve horizontal AABB collisions
+    this.physics.integrateX(this.player, dt);
+    this.collision.resolveHorizontal(this.player, collidablePlatforms);
+
+    // 3. Integrate Y and resolve vertical AABB collisions
+    this.physics.integrateY(this.player, dt);
+    this.collision.resolveVertical(this.player, collidablePlatforms);
+
+    // 4. Constrain to horizontal world edges and detect void fall
+    const fellIntoVoid = this.collision.constrainToBounds(
+      this.player,
+      COORDINATE_SYSTEM.width,
+      COORDINATE_SYSTEM.height
+    );
+
+    if (fellIntoVoid) {
+      this.player.stability = 0;
+      this.stateManager.setState(GAME_STATES.GAME_OVER, {
+        sectorCode: level.code,
+        reason: 'Fell beyond the collapsing void boundary.',
+      });
+      return;
+    }
+
+    // 5. Hazard overlap check
+    const hitHazard = this.collision.findHazardOverlap(
+      this.player,
+      this.hazards.getActiveHazards()
+    );
+    if (hitHazard) {
+      this.player.stability = 0;
+      this.stateManager.setState(GAME_STATES.GAME_OVER, {
+        sectorCode: level.code,
+        reason: 'Contacted an unstable dimensional rift.',
+      });
+      return;
+    }
+
+    // 6. Sector exit portal check
+    if (this.collision.isInsidePortal(this.player, level.portal)) {
+      this.stateManager.setState(GAME_STATES.LEVEL_COMPLETE, {
+        sectorCode: level.code,
+      });
+      return;
+    }
+
+    this.ui.updateHud({
+      sectorCode: level.code,
+      state: GAME_STATES.PLAYING,
+      stability: this.player.stability,
+    });
+  }
+
+  render(elapsedTime) {
+    this.display.beginFrame();
+    const { ctx } = this.display;
+
+    this.display.renderBackdrop(elapsedTime);
+    this.platforms.render(ctx, elapsedTime);
+    this.hazards.render(ctx, elapsedTime);
+    this.levels.renderPortal(ctx, elapsedTime);
+    this.player.render(ctx, elapsedTime);
+
+    this.ui.renderCanvasTelemetry(ctx, {
+      fps: this.loop.fps,
+      dt: this.loop.deltaTime,
+      player: this.player,
+      state: this.stateManager.getState(),
+    });
+  }
+
+  start() {
+    this.loop.start();
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const game = new NeonVoidGame();
+  game.start();
+});

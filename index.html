@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON VOID: THE COLLAPSING DIMENSION (G0528)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="void-backdrop" aria-hidden="true"></div>
+
+  <main class="viewport-shell">
+    <div id="game-stage" class="game-stage">
+      <canvas
+        id="game-canvas"
+        width="1280"
+        height="720"
+        aria-label="NEON VOID: THE COLLAPSING DIMENSION game canvas"
+      ></canvas>
+
+      <!-- Minimal HUD & State Overlays managed by js/modules/ui.js -->
+      <div id="ui-layer" class="ui-layer">
+        <!-- Top HUD bar (visible during PLAYING / PAUSED) -->
+        <header id="hud-bar" class="hud-bar hidden">
+          <div class="hud-group">
+            <span class="hud-tag">SECTOR</span>
+            <span id="hud-sector" class="hud-value">01 // VOID GATE</span>
+          </div>
+          <div class="hud-group hud-center">
+            <span class="hud-tag">STATE</span>
+            <span id="hud-state" class="hud-value hud-cyan">PLAYING</span>
+          </div>
+          <div class="hud-group hud-right">
+            <span class="hud-tag">STABILITY</span>
+            <span id="hud-stability" class="hud-value">100%</span>
+            <button id="btn-pause-hud" class="hud-icon-btn" type="button" title="Pause (Esc / P)">
+              II
+            </button>
+          </div>
+        </header>
+
+        <!-- MAIN MENU -->
+        <section id="screen-main-menu" class="state-overlay active" role="dialog" aria-label="Main Menu">
+          <div class="panel-card">
+            <p class="eyebrow">DIMENSION PROTOCOL // G0528</p>
+            <h1 class="game-title">
+              NEON VOID
+              <span class="game-subtitle">THE COLLAPSING DIMENSION</span>
+            </h1>
+            <p class="panel-desc">
+              Engine Foundation Online &mdash; 2D Coordinate System, Delta-Time Loop &amp; Modular Architecture
+            </p>
+            <div class="action-stack">
+              <button id="btn-start" class="neon-btn primary" type="button">INITIALIZE RUN</button>
+            </div>
+            <div class="controls-hint">
+              <span><kbd>A</kbd><kbd>D</kbd> / <kbd>&larr;</kbd><kbd>&rarr;</kbd> Move</span>
+              <span><kbd>W</kbd> / <kbd>Space</kbd> Jump</span>
+              <span><kbd>P</kbd> / <kbd>Esc</kbd> Pause</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAUSED -->
+        <section id="screen-paused" class="state-overlay" role="dialog" aria-label="Paused">
+          <div class="panel-card compact">
+            <p class="eyebrow">TEMPORAL LOCK</p>
+            <h2 class="state-heading cyan">SYSTEM PAUSED</h2>
+            <p class="panel-desc">Simulation clock suspended.</p>
+            <div class="action-stack">
+              <button id="btn-resume" class="neon-btn primary" type="button">RESUME</button>
+              <button id="btn-restart-pause" class="neon-btn secondary" type="button">RESTART SECTOR</button>
+              <button id="btn-menu-pause" class="neon-btn ghost" type="button">MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEVEL COMPLETE -->
+        <section id="screen-level-complete" class="state-overlay" role="dialog" aria-label="Sector Cleared">
+          <div class="panel-card compact">
+            <p class="eyebrow">RIFT STABILIZED</p>
+            <h2 class="state-heading cyan">SECTOR COMPLETE</h2>
+            <p id="level-complete-meta" class="panel-desc">Sector 01 stabilized.</p>
+            <div class="action-stack">
+              <button id="btn-next-level" class="neon-btn primary" type="button">NEXT SECTOR</button>
+              <button id="btn-menu-complete" class="neon-btn ghost" type="button">MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- GAME OVER -->
+        <section id="screen-game-over" class="state-overlay" role="dialog" aria-label="Game Over">
+          <div class="panel-card compact">
+            <p class="eyebrow danger">VOID BREACH DETECTED</p>
+            <h2 class="state-heading magenta">SIGNAL LOST</h2>
+            <p id="game-over-meta" class="panel-desc">Dimensional collapse terminated the run.</p>
+            <div class="action-stack">
+              <button id="btn-retry" class="neon-btn primary" type="button">REBOOT SECTOR</button>
+              <button id="btn-menu-gameover" class="neon-btn ghost" type="button">MAIN MENU</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
