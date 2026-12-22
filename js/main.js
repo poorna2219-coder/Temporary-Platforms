@@ -54,6 +54,9 @@ class NeonVoidGame {
     );
 
     this.stateManager.subscribe((nextState, _prevState, metadata) => {
+      if (nextState !== GAME_STATES.PLAYING) {
+        this.input._onBlur();
+      }
       this.ui.syncState(nextState, metadata);
     });
 

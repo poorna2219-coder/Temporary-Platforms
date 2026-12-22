@@ -437,6 +437,19 @@
         </section>
 
         <!-- LEVEL COMPLETE -->
+        <!-- CONFIRM RETURN TO MAIN MENU -->
+        <section id="screen-confirm-menu" class="state-overlay" role="dialog" aria-label="Confirm Main Menu">
+          <div class="panel-card compact">
+            <p class="eyebrow danger">ABORT CURRENT RUN?</p>
+            <h2 class="state-heading magenta">RETURN TO MENU</h2>
+            <p class="panel-desc">Unsaved progress in the current sector will be lost.</p>
+            <div class="action-stack">
+              <button id="btn-confirm-menu-yes" class="neon-btn primary" type="button">CONFIRM</button>
+              <button id="btn-confirm-menu-no" class="neon-btn ghost" type="button">CANCEL</button>
+            </div>
+          </div>
+        </section>
+
         <!-- LEVEL COMPLETE / RESULTS SCREEN -->
         <section id="screen-level-complete" class="state-overlay" role="dialog" aria-label="Sector Results">
           <div class="panel-card">

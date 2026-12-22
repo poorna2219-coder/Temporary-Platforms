@@ -37,9 +37,18 @@ export class UIManager {
       settings: document.getElementById('screen-settings'),
       credits: document.getElementById('screen-credits'),
     };
+    this.confirmMenuScreen = document.getElementById('screen-confirm-menu');
     this.activeSubScreen = null;
+    this.isConfirmingMenu = false;
 
     this._boundClicks = [];
+    this._listenersBound = false;
+    this._bindAll();
+  }
+
+  _bindAll() {
+    if (this._listenersBound) return;
+    this._listenersBound = true;
     this._bindButtons();
     this._bindAudioSettings();
     this._bindDifficultySettings();
@@ -78,7 +87,12 @@ export class UIManager {
     this._bindButton('btn-restart-hud', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-resume', () => this.actions.onResume?.());
     this._bindButton('btn-restart-pause', () => this.actions.onRestart?.(), true);
-    this._bindButton('btn-menu-pause', () => this.actions.onMainMenu?.());
+    this._bindButton('btn-menu-pause', () => this.openMenuConfirm());
+    this._bindButton('btn-confirm-menu-yes', () => {
+      this.closeMenuConfirm();
+      this.actions.onMainMenu?.();
+    });
+    this._bindButton('btn-confirm-menu-no', () => this.closeMenuConfirm());
     this._bindButton('btn-next-level', () => this.actions.onNextLevel?.(), true);
     this._bindButton('btn-replay-level', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-menu-complete', () => this.actions.onMainMenu?.());
@@ -206,7 +220,22 @@ export class UIManager {
     this.screens[GAME_STATES.MAIN_MENU]?.classList.add('active');
   }
 
+  openMenuConfirm() {
+    this.isConfirmingMenu = true;
+    this.screens[GAME_STATES.PAUSED]?.classList.remove('active');
+    this.confirmMenuScreen?.classList.add('active');
+  }
+
+  closeMenuConfirm() {
+    this.isConfirmingMenu = false;
+    this.confirmMenuScreen?.classList.remove('active');
+    this.screens[GAME_STATES.PAUSED]?.classList.add('active');
+  }
+
   syncState(state, metadata = {}) {
+    this.isConfirmingMenu = false;
+    this.confirmMenuScreen?.classList.remove('active');
+
     if (state !== GAME_STATES.MAIN_MENU) {
       this.activeSubScreen = null;
       for (const el of Object.values(this.menuSubScreens)) {
