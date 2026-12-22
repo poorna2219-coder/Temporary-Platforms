@@ -19,7 +19,10 @@ const SECTOR_BLUEPRINTS = [
       // Goal deck after Platform Creation Opportunity #2
       { id: 'l1-goal', x: 1120, y: 310, width: 130, height: 26, type: 'solid' },
     ],
-    hazards: [],
+    hazards: [
+      // Gentle static spikes on the far edge of Step 1 to introduce hazards safely
+      { id: 'l1-spikes-1', x: 468, y: 506, width: 38, height: 14, type: 'static_spikes', active: true },
+    ],
     placementIndicators: [
       { x: 735, y: 448, width: 104, height: 16, label: '[E] CREATE' },
       { x: 1018, y: 365, width: 104, height: 16, label: '[E] STEP UP' },
@@ -65,8 +68,12 @@ const SECTOR_BLUEPRINTS = [
     hazards: [
       // Moving vertical laser guarding the first wide chasm
       { id: 'l2-laser-1', x: 245, y: 360, width: 10, height: 110, type: 'moving_laser', axis: 'y', min: 320, max: 520, speed: 135, active: true },
+      // Cycling electric energy barrier with telegraph warning
+      { id: 'l2-elec-1', x: 525, y: 330, width: 14, height: 110, type: 'electric_barrier', cycleDuration: 3.0, activeDuration: 1.4, warningDuration: 0.65, active: true },
       // Moving horizontal laser patrolling between checkpoint and split routes
       { id: 'l2-laser-2', x: 710, y: 445, width: 90, height: 10, type: 'moving_laser', axis: 'x', min: 690, max: 830, speed: 155, active: true },
+      // Rotating energy blade near upper route
+      { id: 'l2-blade-1', x: 1045, y: 235, width: 36, height: 36, type: 'rotating_blade', spinSpeed: 5.0, active: true },
     ],
   },
   {
@@ -105,10 +112,12 @@ const SECTOR_BLUEPRINTS = [
       // Moving energy barriers
       { id: 'l3-barrier-1', x: 385, y: 330, width: 10, height: 110, type: 'moving_laser', axis: 'y', min: 270, max: 460, speed: 145, active: true },
       { id: 'l3-barrier-2', x: 880, y: 170, width: 10, height: 120, type: 'moving_laser', axis: 'y', min: 130, max: 320, speed: 165, active: true },
-      // Falling void shard hazards
-      { id: 'l3-fall-1', x: 220, y: -40, spawnY: -40, width: 16, height: 26, type: 'falling_hazard', speed: 240, active: true },
-      { id: 'l3-fall-2', x: 700, y: -220, spawnY: -40, width: 16, height: 26, type: 'falling_hazard', speed: 275, active: true },
-      { id: 'l3-fall-3', x: 1070, y: -120, spawnY: -40, width: 16, height: 26, type: 'falling_hazard', speed: 260, active: true },
+      // Moving obstacle platform
+      { id: 'l3-mov-obs', x: 660, y: 330, width: 64, height: 18, type: 'moving_obstacle', axis: 'x', min: 635, max: 745, speed: 95, active: true },
+      // Falling energy blocks with top warning indicators
+      { id: 'l3-fall-1', x: 220, y: -40, spawnY: -40, width: 22, height: 24, type: 'falling_block', speed: 230, active: true },
+      { id: 'l3-fall-2', x: 700, y: -220, spawnY: -40, width: 22, height: 24, type: 'falling_block', speed: 265, active: true },
+      { id: 'l3-fall-3', x: 1070, y: -120, spawnY: -40, width: 22, height: 24, type: 'falling_block', speed: 250, active: true },
     ],
   },
 ];

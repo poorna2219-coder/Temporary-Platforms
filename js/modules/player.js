@@ -42,6 +42,46 @@ export class Player {
     this.trail = [];
     this._trailSpawnTimer = 0;
     this.landingSparks = [];
+    this.isDying = false;
+    this.deathTimer = 0;
+    this.deathDuration = 0.45;
+    this.deathParticles = [];
+  }
+
+  startDeath() {
+    if (this.isDying) return;
+    this.isDying = true;
+    this.deathTimer = this.deathDuration;
+    this.vx = 0;
+    this.vy = 0;
+    this.deathParticles = [];
+
+    const cx = this.x + this.width / 2;
+    const cy = this.y + this.height / 2;
+    for (let i = 0; i < 18; i++) {
+      const angle = (Math.PI * 2 * i) / 18 + Math.random() * 0.2;
+      const speed = 80 + Math.random() * 190;
+      this.deathParticles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 3 + Math.random() * 3,
+        color: i % 2 === 0 ? THEME.cyan : THEME.magenta,
+        alpha: 1,
+      });
+    }
+  }
+
+  updateDeath(dt) {
+    if (!this.isDying) return false;
+    this.deathTimer = Math.max(0, this.deathTimer - dt);
+    for (const p of this.deathParticles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.alpha = this.deathTimer / this.deathDuration;
+    }
+    return this.deathTimer <= 0;
   }
 
   reset(spawn = { x: 100, y: 520 }) {
@@ -61,6 +101,46 @@ export class Player {
     this.trail = [];
     this._trailSpawnTimer = 0;
     this.landingSparks = [];
+    this.isDying = false;
+    this.deathTimer = 0;
+    this.deathDuration = 0.45;
+    this.deathParticles = [];
+  }
+
+  startDeath() {
+    if (this.isDying) return;
+    this.isDying = true;
+    this.deathTimer = this.deathDuration;
+    this.vx = 0;
+    this.vy = 0;
+    this.deathParticles = [];
+
+    const cx = this.x + this.width / 2;
+    const cy = this.y + this.height / 2;
+    for (let i = 0; i < 18; i++) {
+      const angle = (Math.PI * 2 * i) / 18 + Math.random() * 0.2;
+      const speed = 80 + Math.random() * 190;
+      this.deathParticles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 3 + Math.random() * 3,
+        color: i % 2 === 0 ? THEME.cyan : THEME.magenta,
+        alpha: 1,
+      });
+    }
+  }
+
+  updateDeath(dt) {
+    if (!this.isDying) return false;
+    this.deathTimer = Math.max(0, this.deathTimer - dt);
+    for (const p of this.deathParticles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.alpha = this.deathTimer / this.deathDuration;
+    }
+    return this.deathTimer <= 0;
   }
 
   /**
@@ -210,6 +290,19 @@ export class Player {
    * Render ground shadow, glowing movement trail, and futuristic cyan astronaut.
    */
   render(ctx, elapsedTime = 0, platforms = []) {
+    if (this.isDying) {
+      for (const p of this.deathParticles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        ctx.restore();
+      }
+      return;
+    }
+
     this._renderShadow(ctx, platforms);
     this._renderTrail(ctx);
     this._renderLandingSparks(ctx);

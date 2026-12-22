@@ -151,6 +151,26 @@ class NeonVoidGame {
   _updateSimulation(dt, elapsedTime) {
     const level = this.levels.getCurrentLevel();
 
+    // If player is playing death shatter animation, advance it before respawn/game over
+    if (this.player.isDying) {
+      this.platforms.update(dt, elapsedTime);
+      this.hazards.update(dt, elapsedTime);
+      this.levels.update(elapsedTime);
+      if (this.player.updateDeath(dt)) {
+        if (this.activeCheckpoint) {
+          this.player.reset(this.activeCheckpoint);
+          this.collision.resetContacts();
+        } else {
+          this.player.stability = 0;
+          this.stateManager.setState(GAME_STATES.GAME_OVER, {
+            sectorCode: level.code,
+            reason: this._pendingDeathReason || 'Contacted an unstable dimensional hazard.',
+          });
+        }
+      }
+      return;
+    }
+
     // Handle E-key Temporary Platform creation before physics step
     if (this.input.isCreatePlatformPressed()) {
       const result = this.platforms.tryCreateTemporaryPlatform(
@@ -237,16 +257,9 @@ class NeonVoidGame {
         this.hazards.getActiveHazards()
       );
       if (hitHazard) {
-        if (this.activeCheckpoint) {
-          this.player.reset(this.activeCheckpoint);
-          this.collision.resetContacts();
-          return;
-        }
-        this.player.stability = 0;
-        this.stateManager.setState(GAME_STATES.GAME_OVER, {
-          sectorCode: level.code,
-          reason: 'Contacted an unstable dimensional rift.',
-        });
+        this._pendingDeathReason = 'Contacted an unstable dimensional hazard.';
+        this.audio.playDenied();
+        this.player.startDeath();
         return;
       }
 
