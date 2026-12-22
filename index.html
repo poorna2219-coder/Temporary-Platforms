@@ -41,22 +41,122 @@
 
         <!-- MAIN MENU -->
         <section id="screen-main-menu" class="state-overlay active" role="dialog" aria-label="Main Menu">
-          <div class="panel-card">
+          <div class="panel-card menu-card">
             <p class="eyebrow">DIMENSION PROTOCOL // G0528</p>
             <h1 class="game-title">
               NEON VOID
               <span class="game-subtitle">THE COLLAPSING DIMENSION</span>
             </h1>
-            <p class="panel-desc">
-              Engine Foundation Online &mdash; 2D Coordinate System, Delta-Time Loop &amp; Modular Architecture
-            </p>
-            <div class="action-stack">
-              <button id="btn-start" class="neon-btn primary" type="button">INITIALIZE RUN</button>
+            <nav class="action-stack menu-nav" aria-label="Main Menu Navigation">
+              <button id="btn-start" class="neon-btn primary" type="button">PLAY GAME</button>
+              <button id="btn-level-select" class="neon-btn secondary" type="button">LEVEL SELECT</button>
+              <button id="btn-how-to-play" class="neon-btn secondary" type="button">HOW TO PLAY</button>
+              <button id="btn-settings" class="neon-btn secondary" type="button">SETTINGS</button>
+              <button id="btn-credits" class="neon-btn ghost" type="button">CREDITS</button>
+            </nav>
+          </div>
+        </section>
+
+        <!-- LEVEL SELECT -->
+        <section id="screen-level-select" class="state-overlay" role="dialog" aria-label="Level Select">
+          <div class="panel-card">
+            <p class="eyebrow">DIMENSIONAL SECTORS</p>
+            <h2 class="state-heading cyan">LEVEL SELECT</h2>
+            <p class="panel-desc">Choose a sector rift to initialize your run.</p>
+            <div id="level-select-grid" class="sector-grid">
+              <button class="sector-card" type="button" data-sector-index="0">
+                <span class="sector-code">SECTOR 01</span>
+                <span class="sector-name">VOID GATE</span>
+                <span class="sector-tag">FOUNDATION // RIFT</span>
+              </button>
+              <button class="sector-card" type="button" data-sector-index="1">
+                <span class="sector-code">SECTOR 02</span>
+                <span class="sector-name">FRACTURED CORE</span>
+                <span class="sector-tag">UNSTABLE // RIFT</span>
+              </button>
             </div>
-            <div class="controls-hint">
-              <span><kbd>A</kbd><kbd>D</kbd> / <kbd>&larr;</kbd><kbd>&rarr;</kbd> Move</span>
-              <span><kbd>W</kbd> / <kbd>Space</kbd> Jump</span>
-              <span><kbd>P</kbd> / <kbd>Esc</kbd> Pause</span>
+            <div class="action-stack">
+              <button id="btn-back-levels" class="neon-btn ghost" type="button">BACK TO MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- HOW TO PLAY -->
+        <section id="screen-how-to-play" class="state-overlay" role="dialog" aria-label="How To Play">
+          <div class="panel-card">
+            <p class="eyebrow">PILOT BRIEFING</p>
+            <h2 class="state-heading cyan">HOW TO PLAY</h2>
+            <div class="info-list">
+              <div class="info-row">
+                <span class="info-key"><kbd>A</kbd> <kbd>D</kbd> / <kbd>&larr;</kbd> <kbd>&rarr;</kbd></span>
+                <span class="info-text">Move across neon platforms</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key"><kbd>W</kbd> / <kbd>Space</kbd> / <kbd>&uarr;</kbd></span>
+                <span class="info-text">Jump between dimensional ledges</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key"><kbd>Esc</kbd> / <kbd>P</kbd></span>
+                <span class="info-text">Pause or resume simulation</span>
+              </div>
+              <div class="info-row">
+                <span class="info-key accent-magenta">OBJECTIVE</span>
+                <span class="info-text">Avoid magenta void rifts and reach the cyan-purple exit portal</span>
+              </div>
+            </div>
+            <div class="action-stack">
+              <button id="btn-back-howto" class="neon-btn ghost" type="button">BACK TO MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="screen-settings" class="state-overlay" role="dialog" aria-label="Settings">
+          <div class="panel-card">
+            <p class="eyebrow">AUDIO &amp; SYSTEM</p>
+            <h2 class="state-heading cyan">SETTINGS</h2>
+            <div class="settings-list">
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <label for="slider-music" class="setting-label">BACKGROUND MUSIC</label>
+                  <span id="val-music" class="setting-value">45%</span>
+                </div>
+                <div class="setting-controls">
+                  <input id="slider-music" class="neon-slider" type="range" min="0" max="100" value="45" />
+                  <button id="btn-mute-music" class="mute-btn" type="button">MUTE</button>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-meta">
+                  <label for="slider-sfx" class="setting-label">SOUND EFFECTS</label>
+                  <span id="val-sfx" class="setting-value">65%</span>
+                </div>
+                <div class="setting-controls">
+                  <input id="slider-sfx" class="neon-slider" type="range" min="0" max="100" value="65" />
+                  <button id="btn-mute-sfx" class="mute-btn" type="button">MUTE</button>
+                </div>
+              </div>
+            </div>
+            <div class="action-stack">
+              <button id="btn-back-settings" class="neon-btn ghost" type="button">BACK TO MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- CREDITS -->
+        <section id="screen-credits" class="state-overlay" role="dialog" aria-label="Credits">
+          <div class="panel-card compact">
+            <p class="eyebrow">TRANSMISSION ORIGIN</p>
+            <h2 class="state-heading magenta">CREDITS</h2>
+            <div class="credits-box">
+              <p class="credits-title">NEON VOID: THE COLLAPSING DIMENSION</p>
+              <p class="credits-sub">BUILD G0528 // HTML5 CANVAS ENGINE</p>
+              <p class="credits-line">Architecture: Modular ES6 + Delta-Time Loop</p>
+              <p class="credits-line">Audio: Procedural Web Audio Synthesizer</p>
+              <p class="credits-line">Visuals: Dark Space, Purple, Cyan &amp; Magenta</p>
+            </div>
+            <div class="action-stack">
+              <button id="btn-back-credits" class="neon-btn ghost" type="button">BACK TO MENU</button>
             </div>
           </div>
         </section>

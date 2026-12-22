@@ -22,7 +22,13 @@ export class ResponsiveCanvas {
     this.scaleX = 1;
     this.scaleY = 1;
 
-    this.stars = this._createStarfield(95);
+    this.stars = this._createStarfield(120);
+    this.particles = this._createFloatingParticles(42);
+    this.ambientPortals = [
+      { x: 210, y: 210, radius: 92, speed: 0.45, colorPrimary: THEME.purple, colorSecondary: THEME.cyan },
+      { x: 1075, y: 245, radius: 112, speed: -0.36, colorPrimary: THEME.cyan, colorSecondary: THEME.magenta },
+      { x: 640, y: 590, radius: 70, speed: 0.52, colorPrimary: THEME.magenta, colorSecondary: THEME.purple },
+    ];
     this._onResize = () => this.resize();
     this._resizeObserver = null;
 
@@ -111,6 +117,12 @@ export class ResponsiveCanvas {
       ctx.fillRect(star.x, star.y, star.size, star.size);
     }
 
+    // Floating cosmic particles
+    this._renderFloatingParticles(elapsedTime);
+
+    // Ambient animated energy portals in the background
+    this._renderAmbientPortals(elapsedTime);
+
     // Subtle 2D coordinate grid
     const grid = COORDINATE_SYSTEM.gridSize;
     ctx.lineWidth = 1;
@@ -132,6 +144,92 @@ export class ResponsiveCanvas {
     ctx.moveTo(0, h - 40);
     ctx.lineTo(w, h - 40);
     ctx.stroke();
+  }
+
+  _renderFloatingParticles(elapsedTime) {
+    const { ctx, logicalWidth: w, logicalHeight: h } = this;
+    for (const p of this.particles) {
+      const px = ((p.x + elapsedTime * p.vx) % w + w) % w;
+      const py = ((p.y + elapsedTime * p.vy + Math.sin(elapsedTime * 1.1 + p.phase) * 14) % h + h) % h;
+      const alpha = 0.25 + 0.35 * Math.sin(elapsedTime * p.pulseSpeed + p.phase);
+
+      ctx.save();
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0.08, alpha);
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = p.color;
+      ctx.beginPath();
+      ctx.arc(px, py, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  _renderAmbientPortals(elapsedTime) {
+    const { ctx } = this;
+    for (const portal of this.ambientPortals) {
+      const pulse = 0.92 + 0.08 * Math.sin(elapsedTime * 2.1 + portal.x * 0.01);
+      const r = portal.radius * pulse;
+
+      ctx.save();
+      ctx.translate(portal.x, portal.y);
+
+      // Soft radial core glow
+      const coreGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, r * 1.15);
+      coreGrad.addColorStop(0, 'rgba(0, 240, 255, 0.16)');
+      coreGrad.addColorStop(0.55, 'rgba(176, 38, 255, 0.1)');
+      coreGrad.addColorStop(1, 'rgba(4, 3, 12, 0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating outer dashed energy ring
+      ctx.save();
+      ctx.rotate(elapsedTime * portal.speed);
+      ctx.strokeStyle = portal.colorPrimary;
+      ctx.globalAlpha = 0.36;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([14, 10]);
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = portal.colorPrimary;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Counter-rotating inner ring
+      ctx.save();
+      ctx.rotate(-elapsedTime * portal.speed * 1.45);
+      ctx.strokeStyle = portal.colorSecondary;
+      ctx.globalAlpha = 0.32;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 12]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+  }
+
+  _createFloatingParticles(count) {
+    const palette = [THEME.cyan, THEME.purple, THEME.magenta];
+    const particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * this.logicalWidth,
+        y: Math.random() * this.logicalHeight,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -6 - Math.random() * 14,
+        radius: 1.2 + Math.random() * 2.2,
+        pulseSpeed: 1.2 + Math.random() * 2.0,
+        phase: Math.random() * Math.PI * 2,
+        color: palette[i % palette.length],
+      });
+    }
+    return particles;
   }
 
   _createStarfield(count) {

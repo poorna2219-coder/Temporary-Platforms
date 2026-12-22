@@ -1,4 +1,5 @@
 import { COORDINATE_SYSTEM, GAME_STATES } from './config/constants.js';
+import { AudioManager } from './engine/audio.js';
 import { ResponsiveCanvas } from './engine/canvas.js';
 import { InputManager } from './engine/input.js';
 import { GameLoop } from './engine/loop.js';
@@ -19,6 +20,7 @@ class NeonVoidGame {
     const canvasEl = document.getElementById('game-canvas');
 
     this.display = new ResponsiveCanvas(canvasEl);
+    this.audio = new AudioManager();
     this.input = new InputManager();
     this.stateManager = new GameStateManager(GAME_STATES.MAIN_MENU);
     this.physics = new PhysicsSystem();
@@ -28,14 +30,18 @@ class NeonVoidGame {
     this.player = new Player();
     this.levels = new LevelManager();
 
-    this.ui = new UIManager({
-      onStart: () => this.startSector(0),
-      onTogglePause: () => this.togglePause(),
-      onResume: () => this.resumeGame(),
-      onRestart: () => this.startSector(this.levels.currentIndex),
-      onNextLevel: () => this.startNextSector(),
-      onMainMenu: () => this.goToMainMenu(),
-    });
+    this.ui = new UIManager(
+      {
+        onStart: () => this.startSector(0),
+        onSelectSector: (idx) => this.startSector(idx),
+        onTogglePause: () => this.togglePause(),
+        onResume: () => this.resumeGame(),
+        onRestart: () => this.startSector(this.levels.currentIndex),
+        onNextLevel: () => this.startNextSector(),
+        onMainMenu: () => this.goToMainMenu(),
+      },
+      this.audio
+    );
 
     this.stateManager.subscribe((nextState, _prevState, metadata) => {
       this.ui.syncState(nextState, metadata);
@@ -109,10 +115,14 @@ class NeonVoidGame {
 
     // Global state navigation shortcuts
     if (this.input.isPausePressed()) {
-      if (state === GAME_STATES.PLAYING || state === GAME_STATES.PAUSED) {
+      if (state === GAME_STATES.MAIN_MENU && this.ui.activeSubScreen) {
+        this.audio.playClick();
+        this.ui.closeSubScreen();
+      } else if (state === GAME_STATES.PLAYING || state === GAME_STATES.PAUSED) {
         this.togglePause();
       }
-    } else if (state === GAME_STATES.MAIN_MENU && this.input.wasPressed('Enter')) {
+    } else if (state === GAME_STATES.MAIN_MENU && !this.ui.activeSubScreen && this.input.wasPressed('Enter')) {
+      this.audio.playStart();
       this.startSector(0);
     }
 

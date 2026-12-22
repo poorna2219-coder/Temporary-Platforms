@@ -5,8 +5,9 @@ import { GAME_STATES, THEME } from '../config/constants.js';
  * and draws lightweight engine telemetry on the 2D canvas.
  */
 export class UIManager {
-  constructor(actions = {}) {
+  constructor(actions = {}, audio = null) {
     this.actions = actions;
+    this.audio = audio;
 
     this.hudBar = document.getElementById('hud-bar');
     this.hudSector = document.getElementById('hud-sector');
@@ -23,34 +24,172 @@ export class UIManager {
       [GAME_STATES.GAME_OVER]: document.getElementById('screen-game-over'),
     };
 
+    this.menuSubScreens = {
+      levelSelect: document.getElementById('screen-level-select'),
+      howToPlay: document.getElementById('screen-how-to-play'),
+      settings: document.getElementById('screen-settings'),
+      credits: document.getElementById('screen-credits'),
+    };
+    this.activeSubScreen = null;
+
     this._boundClicks = [];
     this._bindButtons();
+    this._bindAudioSettings();
+    this._bindLevelSelect();
+    this._bindHoverSounds();
   }
 
-  _bindButton(id, handler) {
+  _bindButton(id, handler, isStart = false) {
     const el = document.getElementById(id);
     if (!el || typeof handler !== 'function') return;
-    el.addEventListener('click', handler);
-    this._boundClicks.push({ el, handler });
+    const wrapped = () => {
+      if (isStart) {
+        this.audio?.playStart();
+      } else {
+        this.audio?.playClick();
+      }
+      handler();
+    };
+    el.addEventListener('click', wrapped);
+    this._boundClicks.push({ el, handler: wrapped });
   }
 
   _bindButtons() {
-    this._bindButton('btn-start', () => this.actions.onStart?.());
+    this._bindButton('btn-start', () => this.actions.onStart?.(), true);
+    this._bindButton('btn-level-select', () => this.openSubScreen('levelSelect'));
+    this._bindButton('btn-how-to-play', () => this.openSubScreen('howToPlay'));
+    this._bindButton('btn-settings', () => this.openSubScreen('settings'));
+    this._bindButton('btn-credits', () => this.openSubScreen('credits'));
+
+    this._bindButton('btn-back-levels', () => this.closeSubScreen());
+    this._bindButton('btn-back-howto', () => this.closeSubScreen());
+    this._bindButton('btn-back-settings', () => this.closeSubScreen());
+    this._bindButton('btn-back-credits', () => this.closeSubScreen());
+
     this._bindButton('btn-pause-hud', () => this.actions.onTogglePause?.());
     this._bindButton('btn-resume', () => this.actions.onResume?.());
-    this._bindButton('btn-restart-pause', () => this.actions.onRestart?.());
+    this._bindButton('btn-restart-pause', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-menu-pause', () => this.actions.onMainMenu?.());
-    this._bindButton('btn-next-level', () => this.actions.onNextLevel?.());
+    this._bindButton('btn-next-level', () => this.actions.onNextLevel?.(), true);
     this._bindButton('btn-menu-complete', () => this.actions.onMainMenu?.());
-    this._bindButton('btn-retry', () => this.actions.onRestart?.());
+    this._bindButton('btn-retry', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-menu-gameover', () => this.actions.onMainMenu?.());
   }
 
+  _bindHoverSounds() {
+    const buttons = document.querySelectorAll('.neon-btn, .sector-card, .mute-btn, .hud-icon-btn');
+    for (const btn of buttons) {
+      btn.addEventListener('mouseenter', () => {
+        this.audio?.playHover();
+      });
+    }
+  }
+
+  _bindLevelSelect() {
+    const cards = document.querySelectorAll('.sector-card[data-sector-index]');
+    for (const card of cards) {
+      const handler = () => {
+        const idx = Number(card.getAttribute('data-sector-index') || 0);
+        this.audio?.playStart();
+        this.closeSubScreen();
+        this.actions.onSelectSector?.(idx);
+      };
+      card.addEventListener('click', handler);
+      this._boundClicks.push({ el: card, handler });
+    }
+  }
+
+  _bindAudioSettings() {
+    if (!this.audio) return;
+
+    const musicSlider = document.getElementById('slider-music');
+    const sfxSlider = document.getElementById('slider-sfx');
+    const musicVal = document.getElementById('val-music');
+    const sfxVal = document.getElementById('val-sfx');
+    const muteMusicBtn = document.getElementById('btn-mute-music');
+    const muteSfxBtn = document.getElementById('btn-mute-sfx');
+
+    const syncAudioUI = () => {
+      if (musicSlider) musicSlider.value = String(Math.round(this.audio.musicVolume * 100));
+      if (sfxSlider) sfxSlider.value = String(Math.round(this.audio.sfxVolume * 100));
+      if (musicVal) {
+        musicVal.textContent = this.audio.musicMuted
+          ? 'MUTED'
+          : `${Math.round(this.audio.musicVolume * 100)}%`;
+      }
+      if (sfxVal) {
+        sfxVal.textContent = this.audio.sfxMuted
+          ? 'MUTED'
+          : `${Math.round(this.audio.sfxVolume * 100)}%`;
+      }
+      if (muteMusicBtn) {
+        muteMusicBtn.textContent = this.audio.musicMuted ? 'UNMUTE' : 'MUTE';
+        muteMusicBtn.classList.toggle('muted', this.audio.musicMuted);
+      }
+      if (muteSfxBtn) {
+        muteSfxBtn.textContent = this.audio.sfxMuted ? 'UNMUTE' : 'MUTE';
+        muteSfxBtn.classList.toggle('muted', this.audio.sfxMuted);
+      }
+    };
+
+    syncAudioUI();
+
+    musicSlider?.addEventListener('input', (e) => {
+      this.audio.unlock();
+      this.audio.setMusicVolume(Number(e.target.value) / 100);
+      syncAudioUI();
+    });
+
+    sfxSlider?.addEventListener('input', (e) => {
+      this.audio.unlock();
+      this.audio.setSfxVolume(Number(e.target.value) / 100);
+      syncAudioUI();
+    });
+
+    muteMusicBtn?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.toggleMusicMute();
+      this.audio.playClick();
+      syncAudioUI();
+    });
+
+    muteSfxBtn?.addEventListener('click', () => {
+      this.audio.unlock();
+      this.audio.toggleSfxMute();
+      this.audio.playClick();
+      syncAudioUI();
+    });
+  }
+
+  openSubScreen(key) {
+    if (!this.menuSubScreens[key]) return;
+    this.activeSubScreen = key;
+    this.screens[GAME_STATES.MAIN_MENU]?.classList.remove('active');
+    for (const [k, el] of Object.entries(this.menuSubScreens)) {
+      el?.classList.toggle('active', k === key);
+    }
+  }
+
+  closeSubScreen() {
+    this.activeSubScreen = null;
+    for (const el of Object.values(this.menuSubScreens)) {
+      el?.classList.remove('active');
+    }
+    this.screens[GAME_STATES.MAIN_MENU]?.classList.add('active');
+  }
+
   syncState(state, metadata = {}) {
+    if (state !== GAME_STATES.MAIN_MENU) {
+      this.activeSubScreen = null;
+      for (const el of Object.values(this.menuSubScreens)) {
+        el?.classList.remove('active');
+      }
+    }
+
     // Toggle modal overlays
     for (const [screenState, element] of Object.entries(this.screens)) {
       if (!element) continue;
-      element.classList.toggle('active', screenState === state);
+      element.classList.toggle('active', screenState === state && !this.activeSubScreen);
     }
 
     // Show HUD bar when inside a sector
