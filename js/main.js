@@ -31,6 +31,8 @@ class NeonVoidGame {
     this.levels = new LevelManager();
     this.fixedDt = 1 / 120;
     this.physicsAccumulator = 0;
+    this.levelTimer = null;
+    this.activeCheckpoint = null;
 
     this.ui = new UIManager(
       {
@@ -65,11 +67,17 @@ class NeonVoidGame {
   loadSector(index) {
     this.collision.resetContacts();
     this.physicsAccumulator = 0;
-    return this.levels.loadLevel(index, {
+    const level = this.levels.loadLevel(index, {
       platformManager: this.platforms,
       hazardManager: this.hazards,
       player: this.player,
     });
+    this.levelTimer = typeof level.timeLimit === 'number' ? level.timeLimit : null;
+    this.activeCheckpoint = null;
+    for (const cp of level.checkpoints ?? []) {
+      cp.activated = false;
+    }
+    return level;
   }
 
   startSector(index) {
@@ -163,6 +171,19 @@ class NeonVoidGame {
     this.platforms.update(dt, elapsedTime);
     this.hazards.update(dt, elapsedTime);
 
+    // Countdown timer for timed sectors (e.g. Level 2: SHATTERED CORRIDOR)
+    if (this.levelTimer !== null) {
+      this.levelTimer = Math.max(0, this.levelTimer - dt);
+      if (this.levelTimer <= 0) {
+        this.player.stability = 0;
+        this.stateManager.setState(GAME_STATES.GAME_OVER, {
+          sectorCode: level.code,
+          reason: 'Dimensional collapse: Sector timer expired.',
+        });
+        return;
+      }
+    }
+
     // Fixed-timestep sub-stepping ensures frame-rate-independent physics & collision
     this.physicsAccumulator += dt;
     while (this.physicsAccumulator >= this.fixedDt) {
@@ -196,6 +217,11 @@ class NeonVoidGame {
       );
 
       if (fellIntoVoid) {
+        if (this.activeCheckpoint) {
+          this.player.reset(this.activeCheckpoint);
+          this.collision.resetContacts();
+          return;
+        }
         this.player.stability = 0;
         this.stateManager.setState(GAME_STATES.GAME_OVER, {
           sectorCode: level.code,
@@ -210,6 +236,11 @@ class NeonVoidGame {
         this.hazards.getActiveHazards()
       );
       if (hitHazard) {
+        if (this.activeCheckpoint) {
+          this.player.reset(this.activeCheckpoint);
+          this.collision.resetContacts();
+          return;
+        }
         this.player.stability = 0;
         this.stateManager.setState(GAME_STATES.GAME_OVER, {
           sectorCode: level.code,
@@ -218,8 +249,18 @@ class NeonVoidGame {
         return;
       }
 
-      // 6. Sector exit portal check
-      if (this.collision.isInsidePortal(this.player, level.portal)) {
+      // 6. Checkpoint activation check
+      for (const cp of this.levels.getCheckpoints()) {
+        if (!cp.activated && this.collision.intersects(this.player, cp)) {
+          cp.activated = true;
+          this.activeCheckpoint = cp.spawn;
+          this.audio.playPlatformSpawn();
+        }
+      }
+
+      // 7. Sector exit portal check (supports single or dual destination targets)
+      const portals = this.levels.getPortals();
+      if (portals.some((portal) => this.collision.isInsidePortal(this.player, portal))) {
         this.stateManager.setState(GAME_STATES.LEVEL_COMPLETE, {
           sectorCode: level.code,
         });
@@ -256,6 +297,7 @@ class NeonVoidGame {
       lowEnergy: this.platforms.isLowEnergy(),
       isRegenerating: this.platforms.isRegenerating,
       elapsedTime,
+      levelTimer: this.levelTimer,
     });
   }
 

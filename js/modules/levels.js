@@ -33,19 +33,40 @@ const SECTOR_BLUEPRINTS = [
   },
   {
     id: 2,
-    code: '02 // FRACTURED CORE',
-    name: 'Fractured Core',
-    spawn: { x: 80, y: 520 },
-    portal: { x: 1140, y: 204, width: 44, height: 76 },
+    code: '02 // SHATTERED CORRIDOR',
+    name: 'Shattered Corridor',
+    spawn: { x: 64, y: 510 },
+    timeLimit: 45,
+    portals: [
+      { id: 'portal-upper', x: 1170, y: 154, width: 44, height: 76, label: 'UPPER RIFT' },
+      { id: 'portal-lower', x: 1170, y: 474, width: 44, height: 76, label: 'LOWER RIFT' },
+    ],
+    checkpoints: [
+      { id: 'cp-1', x: 618, y: 372, width: 28, height: 48, spawn: { x: 614, y: 368 } },
+    ],
     platforms: [
-      { id: 's2-start', x: 40, y: 600, width: 260, height: 32, type: 'solid' },
-      { id: 's2-mid-1', x: 360, y: 520, width: 170, height: 22, type: 'unstable' },
-      { id: 's2-mid-2', x: 590, y: 440, width: 170, height: 22, type: 'solid' },
-      { id: 's2-mid-3', x: 820, y: 360, width: 170, height: 22, type: 'unstable' },
-      { id: 's2-goal', x: 1050, y: 280, width: 190, height: 26, type: 'solid' },
+      // Narrow starting ledge
+      { id: 'l2-start', x: 40, y: 570, width: 110, height: 28, type: 'solid' },
+      // Narrow landing platforms with wide gaps
+      { id: 'l2-n1', x: 330, y: 510, width: 76, height: 20, type: 'solid' },
+      // Floating obstacle 1 above gap
+      { id: 'l2-float-1', x: 470, y: 360, width: 36, height: 68, type: 'solid' },
+      // Checkpoint deck
+      { id: 'l2-cp', x: 590, y: 420, width: 84, height: 22, type: 'solid' },
+      // Floating obstacle 2
+      { id: 'l2-float-2', x: 820, y: 320, width: 36, height: 74, type: 'solid' },
+      // Upper route narrow ledge + goal
+      { id: 'l2-up-1', x: 920, y: 270, width: 74, height: 20, type: 'unstable' },
+      { id: 'l2-goal-up', x: 1140, y: 230, width: 100, height: 24, type: 'solid' },
+      // Lower route narrow ledge + goal
+      { id: 'l2-low-1', x: 920, y: 520, width: 74, height: 20, type: 'solid' },
+      { id: 'l2-goal-low', x: 1140, y: 550, width: 100, height: 24, type: 'solid' },
     ],
     hazards: [
-      { id: 's2-rift-1', x: 645, y: 424, width: 60, height: 16, type: 'void_rift', active: true },
+      // Moving vertical laser guarding the first wide chasm
+      { id: 'l2-laser-1', x: 245, y: 360, width: 10, height: 110, type: 'moving_laser', axis: 'y', min: 320, max: 520, speed: 135, active: true },
+      // Moving horizontal laser patrolling between checkpoint and split routes
+      { id: 'l2-laser-2', x: 710, y: 445, width: 90, height: 10, type: 'moving_laser', axis: 'x', min: 690, max: 830, speed: 155, active: true },
     ],
   },
 ];
@@ -84,39 +105,82 @@ export class LevelManager {
     return level;
   }
 
+  getPortals() {
+    const level = this.getCurrentLevel();
+    if (!level) return [];
+    if (Array.isArray(level.portals)) return level.portals;
+    return level.portal ? [level.portal] : [];
+  }
+
+  getCheckpoints() {
+    return this.getCurrentLevel()?.checkpoints ?? [];
+  }
+
   renderPortal(ctx, elapsedTime = 0) {
     const level = this.getCurrentLevel();
     this._renderTutorialOverlays(ctx, level, elapsedTime);
+    this._renderCheckpoints(ctx, level, elapsedTime);
 
-    const portal = level?.portal;
-    if (!portal) return;
+    const portals = this.getPortals();
+    for (const portal of portals) {
+      const cx = portal.x + portal.width / 2;
+      const cy = portal.y + portal.height / 2;
+      const pulse = 0.8 + 0.2 * Math.sin(elapsedTime * 4);
 
-    const cx = portal.x + portal.width / 2;
-    const cy = portal.y + portal.height / 2;
-    const pulse = 0.8 + 0.2 * Math.sin(elapsedTime * 4);
+      ctx.save();
 
-    ctx.save();
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = THEME.purpleGlow;
+      ctx.strokeStyle = THEME.purple;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, (portal.width / 2) * pulse, (portal.height / 2) * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
-    // Outer purple dimensional ring
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = THEME.purpleGlow;
-    ctx.strokeStyle = THEME.purple;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, (portal.width / 2) * pulse, (portal.height / 2) * pulse, 0, 0, Math.PI * 2);
-    ctx.stroke();
+      ctx.shadowColor = THEME.cyanGlow;
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.22)';
+      ctx.strokeStyle = THEME.cyan;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, portal.width * 0.3, portal.height * 0.34, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
-    // Inner cyan core
-    ctx.shadowColor = THEME.cyanGlow;
-    ctx.fillStyle = 'rgba(0, 240, 255, 0.22)';
-    ctx.strokeStyle = THEME.cyan;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, portal.width * 0.3, portal.height * 0.34, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+      ctx.restore();
+    }
+  }
 
-    ctx.restore();
+  _renderCheckpoints(ctx, level, elapsedTime = 0) {
+    const cps = level?.checkpoints ?? [];
+    for (const cp of cps) {
+      const active = Boolean(cp.activated);
+      const pulse = 0.65 + 0.35 * Math.sin(elapsedTime * 5);
+
+      ctx.save();
+      ctx.strokeStyle = active ? THEME.cyan : THEME.purple;
+      ctx.lineWidth = 2;
+      ctx.shadowBlur = active ? 14 : 8;
+      ctx.shadowColor = active ? THEME.cyanGlow : THEME.purpleGlow;
+
+      // Beacon pole
+      ctx.beginPath();
+      ctx.moveTo(cp.x + cp.width / 2, cp.y + cp.height);
+      ctx.lineTo(cp.x + cp.width / 2, cp.y + 8);
+      ctx.stroke();
+
+      // Glowing diamond core
+      ctx.fillStyle = active
+        ? `rgba(0, 240, 255, ${pulse.toFixed(2)})`
+        : 'rgba(176, 38, 255, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(cp.x + cp.width / 2, cp.y);
+      ctx.lineTo(cp.x + cp.width / 2 + 8, cp.y + 10);
+      ctx.lineTo(cp.x + cp.width / 2, cp.y + 20);
+      ctx.lineTo(cp.x + cp.width / 2 - 8, cp.y + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   _renderTutorialOverlays(ctx, level, elapsedTime = 0) {

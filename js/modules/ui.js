@@ -259,12 +259,37 @@ export class UIManager {
    */
   renderCanvasTelemetry(
     ctx,
-    { fps, dt, player, state, platformCooldown = 1, energyPercent = 100, lowEnergy = false, isRegenerating = false, elapsedTime = 0 }
+    {
+      fps,
+      dt,
+      player,
+      state,
+      platformCooldown = 1,
+      energyPercent = 100,
+      lowEnergy = false,
+      isRegenerating = false,
+      elapsedTime = 0,
+      levelTimer = null,
+    }
   ) {
     if (state === GAME_STATES.MAIN_MENU) return;
 
     ctx.save();
+
+    if (typeof levelTimer === 'number') {
+      const urgent = levelTimer <= 10;
+      ctx.font = 'bold 16px "Cascadia Code", Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = urgent ? THEME.magenta : THEME.cyan;
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = urgent ? THEME.magentaGlow : THEME.cyanGlow;
+      ctx.fillText(`COLLAPSE IN ${levelTimer.toFixed(1)}s`, 640, 44);
+      ctx.shadowBlur = 0;
+    }
+
     ctx.font = '11px "Cascadia Code", Consolas, monospace';
+    ctx.textAlign = 'left';
     ctx.fillStyle = THEME.textMuted;
     ctx.textBaseline = 'bottom';
 
