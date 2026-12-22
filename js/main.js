@@ -139,6 +139,22 @@ class NeonVoidGame {
 
   _updateSimulation(dt, elapsedTime) {
     const level = this.levels.getCurrentLevel();
+
+    // Handle E-key Temporary Platform creation before physics step
+    if (this.input.isCreatePlatformPressed()) {
+      const result = this.platforms.tryCreateTemporaryPlatform(
+        this.player,
+        this.collision,
+        COORDINATE_SYSTEM.width,
+        COORDINATE_SYSTEM.height
+      );
+      if (result.created) {
+        this.audio.playPlatformSpawn();
+      } else {
+        this.audio.playDenied();
+      }
+    }
+
     const collidablePlatforms = this.platforms.getCollidable();
 
     this.platforms.update(dt, elapsedTime);
@@ -159,7 +175,12 @@ class NeonVoidGame {
 
       // 3. Integrate Y and resolve vertical AABB collisions
       this.physics.integrateY(this.player, stepDt);
-      this.collision.resolveVertical(this.player, collidablePlatforms);
+      const verticalResult = this.collision.resolveVertical(this.player, collidablePlatforms);
+
+      // Signature G0528 mechanic: each temporary platform supports only ONE landing
+      if (verticalResult.landed && verticalResult.landedPlatform?.isTemporary) {
+        this.platforms.triggerTemporaryUse(verticalResult.landedPlatform);
+      }
 
       // Update animation state & glowing movement trail
       this.player.updatePostCollision(stepDt);
@@ -225,6 +246,7 @@ class NeonVoidGame {
       dt: this.loop.deltaTime,
       player: this.player,
       state: this.stateManager.getState(),
+      platformCooldown: this.platforms.getCooldownProgress(),
     });
   }
 

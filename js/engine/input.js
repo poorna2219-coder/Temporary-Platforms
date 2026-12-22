@@ -72,6 +72,10 @@ export class InputManager {
     return this.wasAnyPressed(['Escape', 'KeyP']);
   }
 
+  isCreatePlatformPressed() {
+    return this.wasPressed('KeyE');
+  }
+
   /**
    * Must be called at the end of each update frame to clear one-shot press events.
    */

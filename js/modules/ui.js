@@ -230,9 +230,9 @@ export class UIManager {
   }
 
   /**
-   * Render subtle canvas-space telemetry in the bottom corner for foundation diagnostics.
+   * Render subtle canvas-space telemetry and Temporary Platform cooldown bar.
    */
-  renderCanvasTelemetry(ctx, { fps, dt, player, state }) {
+  renderCanvasTelemetry(ctx, { fps, dt, player, state, platformCooldown = 1 }) {
     if (state === GAME_STATES.MAIN_MENU) return;
 
     ctx.save();
@@ -244,8 +244,24 @@ export class UIManager {
     const py = Math.round(player.y);
     const ms = (dt * 1000).toFixed(1);
     const text = `POS (${px}, ${py})  |  DT ${ms}ms  |  ${Math.round(fps)} FPS`;
-
     ctx.fillText(text, 18, 704);
+
+    // [E] Temporary Platform readiness indicator
+    const barW = 130;
+    const barH = 6;
+    const barX = 1280 - barW - 18;
+    const barY = 696;
+    const ready = platformCooldown >= 1;
+
+    ctx.fillStyle = ready ? THEME.cyan : THEME.textMuted;
+    ctx.textAlign = 'right';
+    ctx.fillText(ready ? '[E] PLATFORM READY' : '[E] RECHARGING', 1280 - 18, 690);
+
+    ctx.fillStyle = 'rgba(14, 16, 44, 0.85)';
+    ctx.fillRect(barX, barY, barW, barH);
+    ctx.fillStyle = ready ? THEME.cyan : THEME.purple;
+    ctx.fillRect(barX, barY, barW * Math.max(0, Math.min(1, platformCooldown)), barH);
+
     ctx.restore();
   }
 
