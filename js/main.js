@@ -100,6 +100,7 @@ class NeonVoidGame {
     this.stateManager.setState(GAME_STATES.PLAYING, {
       sectorCode: level.code,
     });
+    this.ui.showLevelTransition(level);
     this._syncHud(level);
   }
 

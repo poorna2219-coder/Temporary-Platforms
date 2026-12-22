@@ -38,8 +38,14 @@ export class UIManager {
       credits: document.getElementById('screen-credits'),
     };
     this.confirmMenuScreen = document.getElementById('screen-confirm-menu');
+    this.introScreen = document.getElementById('screen-intro');
+    this.levelTransition = document.getElementById('level-transition');
+    this.transitionCode = document.getElementById('transition-code');
+    this.transitionName = document.getElementById('transition-name');
     this.activeSubScreen = null;
     this.isConfirmingMenu = false;
+    this.isIntroActive = Boolean(this.introScreen?.classList.contains('active'));
+    this._transitionTimeout = null;
 
     this._boundClicks = [];
     this._listenersBound = false;
@@ -54,6 +60,41 @@ export class UIManager {
     this._bindDifficultySettings();
     this._bindLevelSelect();
     this._bindHoverSounds();
+    this._bindIntro();
+  }
+
+  _bindIntro() {
+    if (!this.introScreen) return;
+    const dismiss = () => this.dismissIntro();
+    this.introScreen.addEventListener('click', dismiss);
+    window.addEventListener(
+      'keydown',
+      () => {
+        if (this.isIntroActive) this.dismissIntro();
+      },
+      { once: true }
+    );
+  }
+
+  dismissIntro() {
+    if (!this.isIntroActive) return;
+    this.isIntroActive = false;
+    this.audio?.unlock();
+    this.audio?.playClick();
+    this.introScreen?.classList.remove('active');
+    this.screens[GAME_STATES.MAIN_MENU]?.classList.add('active');
+  }
+
+  showLevelTransition(level) {
+    if (!this.levelTransition || !level) return;
+    if (this.transitionCode) this.transitionCode.textContent = `SECTOR 0${level.id}`;
+    if (this.transitionName) this.transitionName.textContent = level.name.toUpperCase();
+
+    this.levelTransition.classList.add('active');
+    if (this._transitionTimeout) clearTimeout(this._transitionTimeout);
+    this._transitionTimeout = window.setTimeout(() => {
+      this.levelTransition.classList.remove('active');
+    }, 950);
   }
 
   _bindButton(id, handler, isStart = false) {
@@ -285,7 +326,10 @@ export class UIManager {
     // Toggle modal overlays
     for (const [screenState, element] of Object.entries(this.screens)) {
       if (!element) continue;
-      element.classList.toggle('active', screenState === state && !this.activeSubScreen);
+      element.classList.toggle(
+        'active',
+        screenState === state && !this.activeSubScreen && !this.isIntroActive
+      );
     }
 
     // Show HUD bar when inside a sector

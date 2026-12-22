@@ -721,6 +721,47 @@ body {
   box-shadow: 0 0 12px rgba(176, 38, 255, 0.35);
 }
 
+/* Intro & Cinematic Level Transition */
+.intro-overlay {
+  background: radial-gradient(circle at 50% 50%, rgba(18, 10, 46, 0.96), rgba(4, 3, 12, 0.98));
+  cursor: pointer;
+}
+
+.intro-content {
+  text-align: center;
+  animation: cardFadeIn 0.6s ease;
+}
+
+.intro-prompt {
+  margin-top: 22px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--cyan);
+  animation: pulseLowEnergy 1s ease-in-out infinite alternate;
+}
+
+.level-transition {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 3, 12, 0.78);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+  z-index: 5;
+}
+
+.level-transition.active {
+  opacity: 1;
+  visibility: visible;
+}
+
 /* Credits */
 .credits-box {
   margin: 12px 0 22px;
