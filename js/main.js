@@ -170,6 +170,7 @@ class NeonVoidGame {
 
     this.platforms.update(dt, elapsedTime);
     this.hazards.update(dt, elapsedTime);
+    this.levels.update(elapsedTime);
 
     // Countdown timer for timed sectors (e.g. Level 2: SHATTERED CORRIDOR)
     if (this.levelTimer !== null) {

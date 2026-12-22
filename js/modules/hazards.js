@@ -23,6 +23,7 @@ export class HazardManager {
       max: def.max ?? def.y,
       speed: def.speed ?? 0,
       dir: def.dir ?? 1,
+      spawnY: def.spawnY ?? -30,
     }));
   }
 
@@ -32,7 +33,17 @@ export class HazardManager {
 
   update(dt, _elapsedTime) {
     for (const h of this.hazards) {
-      if (!h.active || h.type !== 'moving_laser' || h.speed <= 0) continue;
+      if (!h.active || h.speed <= 0) continue;
+
+      if (h.type === 'falling_hazard') {
+        h.y += h.speed * dt;
+        if (h.y > 750) {
+          h.y = h.spawnY;
+        }
+        continue;
+      }
+
+      if (h.type !== 'moving_laser') continue;
 
       if (h.axis === 'x') {
         h.x += h.speed * h.dir * dt;
@@ -62,6 +73,8 @@ export class HazardManager {
 
       if (hazard.type === 'moving_laser') {
         this._renderMovingLaser(ctx, hazard, elapsedTime);
+      } else if (hazard.type === 'falling_hazard') {
+        this._renderFallingHazard(ctx, hazard);
       } else {
         this._renderVoidRift(ctx, hazard, elapsedTime);
       }
@@ -89,6 +102,30 @@ export class HazardManager {
     ctx.fillStyle = THEME.cyan;
     ctx.fillRect(h.x - 2, h.y - 2, 5, 5);
     ctx.fillRect(h.x + h.width - 3, h.y + h.height - 3, 5, 5);
+    ctx.restore();
+  }
+
+  _renderFallingHazard(ctx, h) {
+    ctx.save();
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = THEME.magentaGlow;
+
+    // Fading vertical trail
+    const grad = ctx.createLinearGradient(h.x, h.y - 26, h.x, h.y + h.height);
+    grad.addColorStop(0, 'rgba(176, 38, 255, 0)');
+    grad.addColorStop(1, 'rgba(255, 42, 133, 0.85)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(h.x + 2, h.y - 26, h.width - 4, 26);
+
+    // Glowing void shard
+    ctx.fillStyle = THEME.magenta;
+    ctx.beginPath();
+    ctx.moveTo(h.x + h.width / 2, h.y + h.height);
+    ctx.lineTo(h.x + h.width, h.y + h.height * 0.3);
+    ctx.lineTo(h.x + h.width / 2, h.y);
+    ctx.lineTo(h.x, h.y + h.height * 0.3);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 

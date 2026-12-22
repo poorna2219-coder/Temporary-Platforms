@@ -69,6 +69,48 @@ const SECTOR_BLUEPRINTS = [
       { id: 'l2-laser-2', x: 710, y: 445, width: 90, height: 10, type: 'moving_laser', axis: 'x', min: 690, max: 830, speed: 155, active: true },
     ],
   },
+  {
+    id: 3,
+    code: '03 // GRAVITY ABYSS',
+    name: 'Gravity Abyss',
+    spawn: { x: 64, y: 550 },
+    backgroundEffect: 'gravity_abyss',
+    portals: [
+      {
+        id: 'l3-portal',
+        x: 1164,
+        y: 200,
+        baseY: 200,
+        width: 44,
+        height: 76,
+        oscillate: { axis: 'y', amplitude: 52, speed: 1.9 },
+      },
+    ],
+    checkpoints: [
+      { id: 'cp-l3', x: 586, y: 342, width: 28, height: 48, spawn: { x: 582, y: 338 } },
+    ],
+    platforms: [
+      // Deep starting ledge
+      { id: 'l3-start', x: 40, y: 610, width: 110, height: 26, type: 'solid' },
+      // Staggered floating platforms at different heights
+      { id: 'l3-f1', x: 290, y: 510, width: 76, height: 20, type: 'unstable' },
+      { id: 'l3-f2', x: 440, y: 430, width: 72, height: 20, type: 'solid' },
+      // Mid-ascent checkpoint deck
+      { id: 'l3-cp', x: 560, y: 390, width: 82, height: 22, type: 'solid' },
+      // High precision floating platforms
+      { id: 'l3-f3', x: 790, y: 290, width: 68, height: 20, type: 'unstable' },
+      { id: 'l3-f4', x: 960, y: 220, width: 68, height: 20, type: 'solid' },
+    ],
+    hazards: [
+      // Moving energy barriers
+      { id: 'l3-barrier-1', x: 385, y: 330, width: 10, height: 110, type: 'moving_laser', axis: 'y', min: 270, max: 460, speed: 145, active: true },
+      { id: 'l3-barrier-2', x: 880, y: 170, width: 10, height: 120, type: 'moving_laser', axis: 'y', min: 130, max: 320, speed: 165, active: true },
+      // Falling void shard hazards
+      { id: 'l3-fall-1', x: 220, y: -40, spawnY: -40, width: 16, height: 26, type: 'falling_hazard', speed: 240, active: true },
+      { id: 'l3-fall-2', x: 700, y: -220, spawnY: -40, width: 16, height: 26, type: 'falling_hazard', speed: 275, active: true },
+      { id: 'l3-fall-3', x: 1070, y: -120, spawnY: -40, width: 16, height: 26, type: 'falling_hazard', speed: 260, active: true },
+    ],
+  },
 ];
 
 /**
@@ -116,8 +158,19 @@ export class LevelManager {
     return this.getCurrentLevel()?.checkpoints ?? [];
   }
 
+  update(elapsedTime = 0) {
+    for (const portal of this.getPortals()) {
+      if (portal.oscillate && typeof portal.baseY === 'number') {
+        portal.y =
+          portal.baseY +
+          Math.sin(elapsedTime * portal.oscillate.speed) * portal.oscillate.amplitude;
+      }
+    }
+  }
+
   renderPortal(ctx, elapsedTime = 0) {
     const level = this.getCurrentLevel();
+    this._renderLevelBackgroundEffect(ctx, level, elapsedTime);
     this._renderTutorialOverlays(ctx, level, elapsedTime);
     this._renderCheckpoints(ctx, level, elapsedTime);
 
@@ -227,5 +280,26 @@ export class LevelManager {
       }
       ctx.restore();
     }
+  }
+
+  _renderLevelBackgroundEffect(ctx, level, elapsedTime = 0) {
+    if (level?.backgroundEffect !== 'gravity_abyss') return;
+
+    ctx.save();
+    for (let i = 0; i < 10; i++) {
+      const x = 90 + i * 120;
+      const y = 720 - ((elapsedTime * (55 + (i % 3) * 20) + i * 90) % 780);
+      const grad = ctx.createLinearGradient(x, y, x, y + 90);
+      grad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+      grad.addColorStop(0.5, 'rgba(176, 38, 255, 0.16)');
+      grad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + 90);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 }
