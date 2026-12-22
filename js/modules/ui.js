@@ -128,17 +128,56 @@ export class UIManager {
   }
 
   _bindLevelSelect() {
-    const cards = document.querySelectorAll('.sector-card[data-sector-index]');
-    for (const card of cards) {
-      const handler = () => {
-        const idx = Number(card.getAttribute('data-sector-index') || 0);
-        this.audio?.playStart();
-        this.closeSubScreen();
-        this.actions.onSelectSector?.(idx);
-      };
-      card.addEventListener('click', handler);
-      this._boundClicks.push({ el: card, handler });
-    }
+    this.renderLevelSelect();
+  }
+
+  /**
+   * Dynamically render all levels with lock status, difficulty, stars, best score, and unique accent.
+   */
+  renderLevelSelect(levels = null, progression = null) {
+    const grid = document.getElementById('level-select-grid');
+    if (!grid || !levels || !progression) return;
+
+    grid.innerHTML = '';
+    levels.forEach((lvl, idx) => {
+      const unlocked = progression.isLevelUnlocked(lvl.id);
+      const record = progression.getSectorRecord(lvl.id);
+      const accent = lvl.accent || THEME.cyan;
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `sector-card${unlocked ? '' : ' locked'}`;
+      card.style.setProperty('--card-accent', accent);
+      card.style.animationDelay = `${idx * 45}ms`;
+      card.disabled = !unlocked;
+
+      const starsHtml = [0, 1, 2]
+        .map((s) => `<span class="${s < record.bestStars ? 'earned' : ''}">★</span>`)
+        .join('');
+
+      card.innerHTML = `
+        <div class="sector-top">
+          <span class="sector-code">SECTOR 0${lvl.id}</span>
+          <span class="sector-diff">${unlocked ? lvl.difficulty : 'LOCKED'}</span>
+        </div>
+        <span class="sector-name">${lvl.name.toUpperCase()}</span>
+        <div class="sector-bottom">
+          <span class="sector-stars">${unlocked ? starsHtml : '🔒'}</span>
+          <span class="sector-best">${unlocked ? `BEST ${record.bestScore}` : 'COMPLETE PREV'}</span>
+        </div>
+      `;
+
+      if (unlocked) {
+        card.addEventListener('mouseenter', () => this.audio?.playHover());
+        card.addEventListener('click', () => {
+          this.audio?.playStart();
+          this.closeSubScreen();
+          this.actions.onSelectSector?.(idx);
+        });
+      }
+
+      grid.appendChild(card);
+    });
   }
 
   _bindAudioSettings() {

@@ -412,34 +412,78 @@ body {
 .sector-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 14px 16px;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px 14px;
   border-radius: 8px;
-  border: 1px solid rgba(0, 240, 255, 0.38);
-  background: rgba(12, 10, 34, 0.78);
+  border: 1px solid var(--card-accent, rgba(0, 240, 255, 0.38));
+  background: rgba(12, 10, 34, 0.82);
   color: var(--text-primary);
   font-family: var(--font-mono);
+  text-align: left;
   cursor: pointer;
+  animation: cardFadeIn 0.25s ease backwards;
   transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.sector-card:hover {
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sector-card:hover:not(:disabled) {
   transform: translateY(-2px);
-  border-color: var(--cyan);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.35), inset 0 0 12px rgba(176, 38, 255, 0.2);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--card-accent, #00f0ff) 45%, transparent);
+}
+
+.sector-card.locked {
+  opacity: 0.48;
+  border-color: rgba(152, 162, 200, 0.25);
+  cursor: not-allowed;
+}
+
+.sector-top,
+.sector-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
 }
 
 .sector-code {
-  font-size: 11px;
-  color: var(--cyan);
+  color: var(--card-accent, var(--cyan));
   letter-spacing: 0.14em;
 }
 
+.sector-diff {
+  color: var(--magenta);
+  letter-spacing: 0.1em;
+}
+
 .sector-name {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
+}
+
+.sector-stars {
+  color: rgba(152, 162, 200, 0.3);
+  font-size: 12px;
+}
+
+.sector-stars .earned {
+  color: var(--card-accent, var(--cyan));
+  text-shadow: 0 0 8px var(--card-accent, var(--cyan));
+}
+
+.sector-best {
+  color: var(--text-muted);
 }
 
 .sector-tag {

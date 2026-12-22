@@ -65,6 +65,7 @@ class NeonVoidGame {
     this.ui.syncState(this.stateManager.getState(), {
       sectorCode: this.levels.getCurrentLevel().code,
     });
+    this.ui.renderLevelSelect(this.levels.levels, this.progression);
 
     this.loop = new GameLoop({
       onUpdate: (dt, elapsedTime) => this.update(dt, elapsedTime),
@@ -331,6 +332,7 @@ class NeonVoidGame {
           completionTime: this.sectorElapsed,
           results,
         });
+        this.ui.renderLevelSelect(this.levels.levels, this.progression);
         return;
       }
     }

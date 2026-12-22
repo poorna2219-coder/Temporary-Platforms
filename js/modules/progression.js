@@ -20,14 +20,17 @@ export class ProgressionManager {
   _load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { sectors: {}, achievements: [] };
+      if (!raw) return { sectors: {}, achievements: [], unlockedIds: [1] };
       const parsed = JSON.parse(raw);
       return {
         sectors: parsed.sectors || {},
         achievements: Array.isArray(parsed.achievements) ? parsed.achievements : [],
+        unlockedIds: Array.isArray(parsed.unlockedIds) && parsed.unlockedIds.length > 0
+          ? parsed.unlockedIds
+          : [1],
       };
     } catch {
-      return { sectors: {}, achievements: [] };
+      return { sectors: {}, achievements: [], unlockedIds: [1] };
     }
   }
 
@@ -41,6 +44,17 @@ export class ProgressionManager {
 
   getSectorRecord(sectorId) {
     return this.records.sectors[sectorId] || { bestScore: 0, bestTime: null, bestStars: 0 };
+  }
+
+  isLevelUnlocked(sectorId) {
+    return this.records.unlockedIds.includes(sectorId);
+  }
+
+  unlockLevel(sectorId) {
+    if (!this.records.unlockedIds.includes(sectorId)) {
+      this.records.unlockedIds.push(sectorId);
+      this._save();
+    }
   }
 
   /**
@@ -73,6 +87,7 @@ export class ProgressionManager {
       bestStars: Math.max(prev.bestStars, stars),
     };
     this.records.sectors[sectorId] = updated;
+    this.unlockLevel(sectorId + 1);
 
     // Check achievements
     const newlyUnlocked = [];
