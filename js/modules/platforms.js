@@ -243,6 +243,9 @@ export class PlatformManager {
         color,
       });
     }
+    if (this.particles.length > 60) {
+      this.particles.splice(0, this.particles.length - 60);
+    }
   }
 
   update(dt, _elapsedTime) {
