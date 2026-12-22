@@ -77,6 +77,7 @@ class NeonVoidGame {
     for (const cp of level.checkpoints ?? []) {
       cp.activated = false;
     }
+    this.audio.setAtmosphere(level.atmosphere || 'default');
     return level;
   }
 

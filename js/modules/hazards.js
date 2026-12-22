@@ -67,7 +67,7 @@ export class HazardManager {
         this._updatePatrol(h, dt);
       } else if (h.type === 'rotating_blade') {
         h.angle += h.spinSpeed * dt;
-      } else if (h.type === 'electric_barrier') {
+      } else if (h.type === 'electric_barrier' || h.type === 'timed_laser') {
         h.cycleTimer = (h.cycleTimer + dt) % h.cycleDuration;
         const warnStart = h.cycleDuration - h.activeDuration - h.warningDuration;
         const activeStart = h.cycleDuration - h.activeDuration;
@@ -114,6 +114,8 @@ export class HazardManager {
     for (const hazard of this.hazards) {
       if (hazard.type === 'moving_laser') {
         this._renderMovingLaser(ctx, hazard, elapsedTime);
+      } else if (hazard.type === 'timed_laser') {
+        this._renderTimedLaser(ctx, hazard, elapsedTime);
       } else if (hazard.type === 'electric_barrier') {
         this._renderElectricBarrier(ctx, hazard, elapsedTime);
       } else if (hazard.type === 'rotating_blade') {
@@ -147,6 +149,25 @@ export class HazardManager {
     ctx.fillStyle = THEME.cyan;
     ctx.fillRect(h.x - 2, h.y - 2, 5, 5);
     ctx.fillRect(h.x + h.width - 3, h.y + h.height - 3, 5, 5);
+    ctx.restore();
+  }
+
+  _renderTimedLaser(ctx, h, elapsedTime) {
+    ctx.save();
+    // Hazard emitter indicators
+    ctx.fillStyle = THEME.cyan;
+    ctx.fillRect(h.x - 2, h.y - 2, 5, 5);
+    ctx.fillRect(h.x + h.width - 3, h.y + h.height - 3, 5, 5);
+
+    if (h.warningActive) {
+      const blink = 0.4 + 0.55 * Math.sin(elapsedTime * 26);
+      ctx.strokeStyle = `rgba(255, 42, 133, ${blink.toFixed(2)})`;
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(h.x, h.y, h.width, h.height);
+    } else if (h.active) {
+      this._renderMovingLaser(ctx, h, elapsedTime);
+    }
     ctx.restore();
   }
 

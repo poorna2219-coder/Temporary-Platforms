@@ -120,6 +120,43 @@ const SECTOR_BLUEPRINTS = [
       { id: 'l3-fall-3', x: 1070, y: -120, spawnY: -40, width: 22, height: 24, type: 'falling_block', speed: 250, active: true },
     ],
   },
+  {
+    id: 4,
+    code: '04 // LASER MAZE',
+    name: 'Laser Maze',
+    spawn: { x: 60, y: 520 },
+    atmosphere: 'laser_maze',
+    portals: [{ id: 'l4-portal', x: 1170, y: 294, width: 44, height: 76 }],
+    checkpoints: [
+      { id: 'cp-l4', x: 602, y: 372, width: 28, height: 48, spawn: { x: 598, y: 368 } },
+    ],
+    platforms: [
+      { id: 'l4-start', x: 40, y: 580, width: 96, height: 24, type: 'solid' },
+      // Upper route narrow ledges
+      { id: 'l4-up-1', x: 250, y: 450, width: 68, height: 18, type: 'solid' },
+      { id: 'l4-up-2', x: 430, y: 360, width: 64, height: 18, type: 'unstable' },
+      // Lower route narrow ledges
+      { id: 'l4-low-1', x: 270, y: 590, width: 68, height: 18, type: 'solid' },
+      { id: 'l4-low-2', x: 450, y: 530, width: 68, height: 18, type: 'solid' },
+      // Central checkpoint hub
+      { id: 'l4-cp', x: 580, y: 420, width: 74, height: 22, type: 'solid' },
+      // Final maze approach
+      { id: 'l4-end-1', x: 800, y: 380, width: 64, height: 18, type: 'unstable' },
+      { id: 'l4-end-2', x: 980, y: 370, width: 64, height: 18, type: 'solid' },
+      { id: 'l4-goal', x: 1140, y: 370, width: 100, height: 24, type: 'solid' },
+    ],
+    hazards: [
+      // Horizontal & vertical moving lasers
+      { id: 'l4-mov-v1', x: 195, y: 320, width: 10, height: 115, type: 'moving_laser', axis: 'y', min: 280, max: 520, speed: 145, active: true },
+      { id: 'l4-mov-h1', x: 350, y: 475, width: 95, height: 10, type: 'moving_laser', axis: 'x', min: 310, max: 460, speed: 150, active: true },
+      // Timed laser activation cycles
+      { id: 'l4-time-1', x: 535, y: 270, width: 10, height: 150, type: 'timed_laser', cycleDuration: 2.8, activeDuration: 1.3, warningDuration: 0.65, phaseOffset: 0, active: true },
+      { id: 'l4-time-2', x: 730, y: 290, width: 10, height: 160, type: 'timed_laser', cycleDuration: 2.8, activeDuration: 1.3, warningDuration: 0.65, phaseOffset: 1.4, active: true },
+      // Final portal section laser guard
+      { id: 'l4-final-v', x: 1090, y: 260, width: 10, height: 110, type: 'moving_laser', axis: 'y', min: 210, max: 390, speed: 165, active: true },
+      { id: 'l4-final-t', x: 905, y: 260, width: 10, height: 140, type: 'timed_laser', cycleDuration: 2.5, activeDuration: 1.2, warningDuration: 0.6, phaseOffset: 0.6, active: true },
+    ],
+  },
 ];
 
 /**

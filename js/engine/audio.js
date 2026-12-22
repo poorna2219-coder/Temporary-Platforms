@@ -12,6 +12,7 @@ export class AudioManager {
     this.isMusicStarted = false;
     this._padOscillators = [];
     this._arpTimer = null;
+    this.atmosphere = 'default';
 
     const saved = this._loadSettings();
     this.musicVolume = saved.musicVolume;
@@ -126,6 +127,10 @@ export class AudioManager {
     return this.sfxMuted;
   }
 
+  setAtmosphere(mode = 'default') {
+    this.atmosphere = mode;
+  }
+
   _startAmbientMusic() {
     if (!this.ctx || this.isMusicStarted) return;
     this.isMusicStarted = true;
@@ -152,8 +157,9 @@ export class AudioManager {
       this._padOscillators.push(osc);
     }
 
-    // Subtle cosmic arpeggio pulse every 900ms
-    const arpNotes = [220, 261.63, 329.63, 392.0, 329.63, 246.94];
+    // Subtle cosmic arpeggio pulse
+    const defaultNotes = [220, 261.63, 329.63, 392.0, 329.63, 246.94];
+    const laserMazeNotes = [196, 233.08, 293.66, 392.0, 311.13, 261.63];
     let step = 0;
     this._arpTimer = window.setInterval(() => {
       if (!this.ctx || this.ctx.state !== 'running' || this.musicMuted || this.musicVolume <= 0) {
@@ -162,9 +168,10 @@ export class AudioManager {
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
+      const notes = this.atmosphere === 'laser_maze' ? laserMazeNotes : defaultNotes;
 
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(arpNotes[step % arpNotes.length], now);
+      osc.type = this.atmosphere === 'laser_maze' ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(notes[step % notes.length], now);
       step++;
 
       gain.gain.setValueAtTime(0.0001, now);
