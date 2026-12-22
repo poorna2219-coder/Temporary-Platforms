@@ -73,7 +73,8 @@ export class CollisionSystem {
   }
 
   /**
-   * Keep entity inside horizontal world boundaries; return true if entity fell into the void.
+   * Keep entity inside horizontal and top world boundaries;
+   * return true if entity fell into the void below worldHeight.
    */
   constrainToBounds(entity, worldWidth, worldHeight) {
     if (entity.x < 0) {
@@ -82,6 +83,13 @@ export class CollisionSystem {
     } else if (entity.x + entity.width > worldWidth) {
       entity.x = worldWidth - entity.width;
       entity.vx = 0;
+    }
+
+    if (entity.y < 0) {
+      entity.y = 0;
+      if (entity.vy < 0) {
+        entity.vy = 0;
+      }
     }
 
     return entity.y > worldHeight + 40;

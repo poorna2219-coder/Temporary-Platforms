@@ -151,7 +151,10 @@ class NeonVoidGame {
     this.physics.integrateY(this.player, dt);
     this.collision.resolveVertical(this.player, collidablePlatforms);
 
-    // 4. Constrain to horizontal world edges and detect void fall
+    // Update animation state & glowing movement trail
+    this.player.updatePostCollision(dt);
+
+    // 4. Constrain to horizontal/top world edges and detect void fall
     const fellIntoVoid = this.collision.constrainToBounds(
       this.player,
       COORDINATE_SYSTEM.width,
@@ -204,7 +207,7 @@ class NeonVoidGame {
     this.platforms.render(ctx, elapsedTime);
     this.hazards.render(ctx, elapsedTime);
     this.levels.renderPortal(ctx, elapsedTime);
-    this.player.render(ctx, elapsedTime);
+    this.player.render(ctx, elapsedTime, this.platforms.getCollidable());
 
     this.ui.renderCanvasTelemetry(ctx, {
       fps: this.loop.fps,

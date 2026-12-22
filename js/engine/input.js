@@ -64,6 +64,10 @@ export class InputManager {
     return this.wasAnyPressed(['KeyW', 'ArrowUp', 'Space']);
   }
 
+  isJumpHeld() {
+    return this.isAnyDown(['KeyW', 'ArrowUp', 'Space']);
+  }
+
   isPausePressed() {
     return this.wasAnyPressed(['Escape', 'KeyP']);
   }
