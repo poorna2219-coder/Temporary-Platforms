@@ -10,8 +10,16 @@ export class PlatformManager {
     this.temporaryPlatforms = [];
     this.particles = [];
 
-    this.tempWidth = 104;
-    this.tempHeight = 16;
+    this.platformSizes = [
+      { key: 'COMPACT', width: 76, height: 16 },
+      { key: 'STANDARD', width: 104, height: 16 },
+      { key: 'WIDE', width: 136, height: 16 },
+    ];
+    this.sizeIndex = 1; // Default: STANDARD
+    this.maxCreationRange = 135; // px from player center
+    this.usageCount = 0;
+    this.previewState = null;
+
     this.difficulty = 'NORMAL';
     this.cooldownDuration = DIFFICULTY_CONFIG.NORMAL.platformCooldown;
     this.cooldownTimer = 0;
@@ -27,6 +35,15 @@ export class PlatformManager {
 
     this.deniedFeedback = null;
     this._tempCounter = 0;
+  }
+
+  getCurrentSize() {
+    return this.platformSizes[this.sizeIndex];
+  }
+
+  cycleSize() {
+    this.sizeIndex = (this.sizeIndex + 1) % this.platformSizes.length;
+    return this.getCurrentSize();
   }
 
   setDifficulty(difficultyKey) {
@@ -59,6 +76,8 @@ export class PlatformManager {
     this.energy = this.maxEnergy;
     this.regenDelayTimer = 0;
     this.isRegenerating = false;
+    this.usageCount = 0;
+    this.previewState = null;
     this.deniedFeedback = null;
   }
 
@@ -76,8 +95,9 @@ export class PlatformManager {
    * Compute a valid candidate rectangle in front of (grounded) or beneath (airborne) the player.
    */
   _computeCandidateRect(player, worldWidth, worldHeight) {
-    const w = this.tempWidth;
-    const h = this.tempHeight;
+    const size = this.getCurrentSize();
+    const w = size.width;
+    const h = size.height;
     let x;
     let y;
 
@@ -99,32 +119,69 @@ export class PlatformManager {
   }
 
   /**
-   * Attempt to materialize a temporary holographic platform using the E-key.
-   * Returns { created: boolean, reason?: 'cooldown' | 'blocked' }.
+   * Evaluate placement validity against range, cooldown, energy, solids, and hazards.
    */
-  tryCreateTemporaryPlatform(player, collision, worldWidth, worldHeight) {
-    const candidate = this._computeCandidateRect(player, worldWidth, worldHeight);
+  evaluatePlacement(player, collision, hazards, worldWidth, worldHeight) {
+    const rect = this._computeCandidateRect(player, worldWidth, worldHeight);
 
-    if (this.cooldownTimer > 0) {
-      this._triggerDenied(candidate, 'COOLDOWN');
-      return { created: false, reason: 'cooldown' };
+    const playerCx = player.x + player.width / 2;
+    const playerCy = player.y + player.height / 2;
+    const rectCx = rect.x + rect.width / 2;
+    const rectCy = rect.y + rect.height / 2;
+    const dist = Math.hypot(rectCx - playerCx, rectCy - playerCy);
+
+    if (dist > this.maxCreationRange) {
+      return { rect, valid: false, reason: 'OUT OF RANGE' };
     }
 
-    if (this.energy < this.energyCost) {
-      this._triggerDenied(candidate, 'LOW ENERGY');
-      return { created: false, reason: 'low_energy' };
-    }
-
-    // Prevent creation inside solid obstacles or existing platforms
     const solids = this.getCollidable();
     for (const solid of solids) {
-      if (collision.intersects(candidate, solid)) {
-        this._triggerDenied(candidate, 'BLOCKED');
-        return { created: false, reason: 'blocked' };
+      if (collision.intersects(rect, solid)) {
+        return { rect, valid: false, reason: 'BLOCKED' };
       }
     }
 
+    for (const hazard of hazards) {
+      if (collision.intersects(rect, hazard)) {
+        return { rect, valid: false, reason: 'HAZARD' };
+      }
+    }
+
+    if (this.cooldownTimer > 0) {
+      return { rect, valid: false, reason: 'COOLDOWN' };
+    }
+
+    if (this.energy < this.energyCost) {
+      return { rect, valid: false, reason: 'LOW ENERGY' };
+    }
+
+    return { rect, valid: true, reason: null };
+  }
+
+  updatePreview(player, collision, hazards, worldWidth, worldHeight) {
+    this.previewState = this.evaluatePlacement(
+      player,
+      collision,
+      hazards,
+      worldWidth,
+      worldHeight
+    );
+  }
+
+  /**
+   * Attempt to materialize a temporary holographic platform using the E-key.
+   * Returns { created: boolean, reason?: string }.
+   */
+  tryCreateTemporaryPlatform(player, collision, hazards, worldWidth, worldHeight) {
+    const check = this.evaluatePlacement(player, collision, hazards, worldWidth, worldHeight);
+    if (!check.valid) {
+      this._triggerDenied(check.rect, check.reason);
+      return { created: false, reason: check.reason };
+    }
+
+    const candidate = check.rect;
     this._tempCounter += 1;
+    this.usageCount += 1;
     this.temporaryPlatforms.push({
       id: `temp-${this._tempCounter}`,
       x: candidate.x,
@@ -286,6 +343,31 @@ export class PlatformManager {
       ctx.lineWidth = 2;
       ctx.strokeRect(p.x + 1, p.y + 1, p.width - 2, p.height - 2);
 
+      // Durability visualization (1/1 integrity pip above platform)
+      const durW = 24;
+      const durX = p.x + p.width / 2 - durW / 2;
+      const durY = p.y - 6;
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(10, 8, 28, 0.85)';
+      ctx.fillRect(durX, durY, durW, 3);
+      ctx.fillStyle = p.used ? THEME.magenta : THEME.cyan;
+      ctx.fillRect(durX, durY, p.used ? 0 : durW, 3);
+
+      ctx.restore();
+    }
+
+    // 2.5 Holographic Ghost Placement Preview (cyan = valid, red = invalid)
+    if (this.previewState) {
+      const { rect, valid } = this.previewState;
+      const previewColor = valid ? THEME.cyan : '#ff3355';
+      ctx.save();
+      ctx.globalAlpha = 0.42 + 0.15 * Math.sin(elapsedTime * 6);
+      ctx.fillStyle = valid ? 'rgba(0, 240, 255, 0.12)' : 'rgba(255, 51, 85, 0.14)';
+      ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+      ctx.strokeStyle = previewColor;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, rect.width - 1, rect.height - 1);
       ctx.restore();
     }
 

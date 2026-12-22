@@ -76,6 +76,10 @@ export class InputManager {
     return this.wasPressed('KeyE');
   }
 
+  isCyclePlatformSizePressed() {
+    return this.wasPressed('KeyQ');
+  }
+
   /**
    * Must be called at the end of each update frame to clear one-shot press events.
    */

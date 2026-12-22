@@ -270,6 +270,8 @@ export class UIManager {
       isRegenerating = false,
       elapsedTime = 0,
       levelTimer = null,
+      platformSize = 'STANDARD',
+      platformUsageCount = 0,
     }
   ) {
     if (state === GAME_STATES.MAIN_MENU) return;
@@ -296,7 +298,7 @@ export class UIManager {
     const px = Math.round(player.x);
     const py = Math.round(player.y);
     const ms = (dt * 1000).toFixed(1);
-    const text = `POS (${px}, ${py})  |  DT ${ms}ms  |  ${Math.round(fps)} FPS`;
+    const text = `POS (${px}, ${py})  |  DT ${ms}ms  |  ${Math.round(fps)} FPS  |  [Q] ${platformSize}  |  USED: ${platformUsageCount}`;
     ctx.fillText(text, 18, 704);
 
     // [E] Platform Energy Meter & Cooldown Bar

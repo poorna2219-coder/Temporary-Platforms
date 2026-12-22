@@ -171,11 +171,20 @@ class NeonVoidGame {
       return;
     }
 
+    const activeHazards = this.hazards.getActiveHazards();
+
+    // Cycle platform size with Q
+    if (this.input.isCyclePlatformSizePressed()) {
+      this.platforms.cycleSize();
+      this.audio.playClick();
+    }
+
     // Handle E-key Temporary Platform creation before physics step
     if (this.input.isCreatePlatformPressed()) {
       const result = this.platforms.tryCreateTemporaryPlatform(
         this.player,
         this.collision,
+        activeHazards,
         COORDINATE_SYSTEM.width,
         COORDINATE_SYSTEM.height
       );
@@ -185,6 +194,14 @@ class NeonVoidGame {
         this.audio.playDenied();
       }
     }
+
+    this.platforms.updatePreview(
+      this.player,
+      this.collision,
+      activeHazards,
+      COORDINATE_SYSTEM.width,
+      COORDINATE_SYSTEM.height
+    );
 
     const collidablePlatforms = this.platforms.getCollidable();
 
@@ -312,6 +329,8 @@ class NeonVoidGame {
       isRegenerating: this.platforms.isRegenerating,
       elapsedTime,
       levelTimer: this.levelTimer,
+      platformSize: this.platforms.getCurrentSize().key,
+      platformUsageCount: this.platforms.usageCount,
     });
   }
 
