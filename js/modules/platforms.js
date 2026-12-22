@@ -60,7 +60,7 @@ export class PlatformManager {
     return this.energy < this.energyCost;
   }
 
-  load(platformDefs = []) {
+  load(platformDefs = [], options = {}) {
     this.platforms = platformDefs.map((def, index) => ({
       id: def.id ?? `plat-${index}`,
       x: def.x,
@@ -73,6 +73,7 @@ export class PlatformManager {
     this.temporaryPlatforms = [];
     this.particles = [];
     this.cooldownTimer = 0;
+    this.maxEnergy = typeof options.maxEnergy === 'number' ? options.maxEnergy : 100;
     this.energy = this.maxEnergy;
     this.regenDelayTimer = 0;
     this.isRegenerating = false;

@@ -157,6 +157,45 @@ const SECTOR_BLUEPRINTS = [
       { id: 'l4-final-t', x: 905, y: 260, width: 10, height: 140, type: 'timed_laser', cycleDuration: 2.5, activeDuration: 1.2, warningDuration: 0.6, phaseOffset: 0.6, active: true },
     ],
   },
+  {
+    id: 5,
+    code: '05 // THE FINAL COLLAPSE',
+    name: 'The Final Collapse',
+    spawn: { x: 56, y: 530 },
+    timeLimit: 35,
+    maxEnergy: 60,
+    atmosphere: 'laser_maze',
+    backgroundEffect: 'final_collapse',
+    portals: [{ id: 'l5-portal', x: 1176, y: 174, width: 44, height: 76 }],
+    checkpoints: [
+      { id: 'cp-l5', x: 608, y: 342, width: 28, height: 48, spawn: { x: 604, y: 338 } },
+    ],
+    platforms: [
+      { id: 'l5-start', x: 40, y: 590, width: 84, height: 24, type: 'solid' },
+      // Precision sequence 1
+      { id: 'l5-p1', x: 255, y: 520, width: 64, height: 18, type: 'unstable' },
+      { id: 'l5-obs-1', x: 385, y: 420, width: 30, height: 64, type: 'solid' },
+      { id: 'l5-p2', x: 445, y: 450, width: 62, height: 18, type: 'solid' },
+      // Mid checkpoint
+      { id: 'l5-cp', x: 585, y: 390, width: 72, height: 20, type: 'solid' },
+      // Precision sequence 2 + final portal escape
+      { id: 'l5-p3', x: 800, y: 330, width: 62, height: 18, type: 'unstable' },
+      { id: 'l5-obs-2', x: 930, y: 210, width: 28, height: 60, type: 'solid' },
+      { id: 'l5-p4', x: 980, y: 260, width: 60, height: 18, type: 'solid' },
+      { id: 'l5-goal', x: 1150, y: 250, width: 92, height: 24, type: 'solid' },
+    ],
+    hazards: [
+      // Rapidly moving laser barriers
+      { id: 'l5-laser-1', x: 185, y: 350, width: 10, height: 120, type: 'moving_laser', axis: 'y', min: 290, max: 540, speed: 205, active: true },
+      { id: 'l5-laser-2', x: 695, y: 250, width: 10, height: 120, type: 'moving_laser', axis: 'y', min: 190, max: 400, speed: 215, active: true },
+      { id: 'l5-laser-3', x: 1095, y: 150, width: 10, height: 110, type: 'moving_laser', axis: 'y', min: 120, max: 290, speed: 220, active: true },
+      // Falling energy blocks
+      { id: 'l5-fall-1', x: 330, y: -40, spawnY: -40, width: 22, height: 24, type: 'falling_block', speed: 270, active: true },
+      { id: 'l5-fall-2', x: 875, y: -200, spawnY: -40, width: 22, height: 24, type: 'falling_block', speed: 285, active: true },
+      // Timed laser gate before final portal
+      { id: 'l5-timed-1', x: 1055, y: 140, width: 10, height: 140, type: 'timed_laser', cycleDuration: 2.2, activeDuration: 1.05, warningDuration: 0.55, phaseOffset: 0.4, active: true },
+    ],
+  },
 ];
 
 /**
@@ -186,7 +225,7 @@ export class LevelManager {
     this.currentIndex = safeIndex;
     const level = this.getCurrentLevel();
 
-    platformManager.load(level.platforms);
+    platformManager.load(level.platforms, { maxEnergy: level.maxEnergy });
     hazardManager.load(level.hazards);
     player.reset(level.spawn);
 
@@ -329,6 +368,24 @@ export class LevelManager {
   }
 
   _renderLevelBackgroundEffect(ctx, level, elapsedTime = 0) {
+    if (level?.backgroundEffect === 'final_collapse') {
+      ctx.save();
+      // Pulsing crimson/magenta dimensional fracture vignette
+      const pulse = 0.08 + 0.07 * Math.sin(elapsedTime * 5.5);
+      ctx.fillStyle = `rgba(255, 42, 133, ${pulse.toFixed(3)})`;
+      ctx.fillRect(0, 0, 1280, 720);
+
+      // Falling collapse debris sparks
+      for (let i = 0; i < 16; i++) {
+        const x = (i * 83 + Math.sin(elapsedTime * 0.8 + i) * 18) % 1280;
+        const y = (elapsedTime * (120 + (i % 4) * 35) + i * 65) % 740;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 42, 133, 0.55)' : 'rgba(176, 38, 255, 0.55)';
+        ctx.fillRect(x, y, 2.5, 8);
+      }
+      ctx.restore();
+      return;
+    }
+
     if (level?.backgroundEffect !== 'gravity_abyss') return;
 
     ctx.save();
