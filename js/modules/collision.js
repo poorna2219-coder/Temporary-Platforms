@@ -1,9 +1,21 @@
 /**
- * CollisionSystem handles axis-aligned bounding box (AABB) detection and resolution.
+ * CollisionSystem handles rectangular AABB detection, solid platform/obstacle
+ * resolution, landing-from-above detection, and edge-triggered hazard contacts.
  */
 export class CollisionSystem {
+  constructor() {
+    this._activeHazardIds = new Set();
+  }
+
   /**
-   * Basic AABB overlap test in 2D space.
+   * Reset tracked contact state (e.g., on level load or player respawn).
+   */
+  resetContacts() {
+    this._activeHazardIds.clear();
+  }
+
+  /**
+   * Rectangular AABB overlap test in 2D space.
    */
   intersects(a, b) {
     return (
@@ -15,53 +27,82 @@ export class CollisionSystem {
   }
 
   /**
-   * Resolve horizontal overlaps against solid platforms.
+   * Resolve horizontal overlaps against solid platforms and static obstacles.
+   * Returns true if a horizontal wall/obstacle contact occurred.
    */
-  resolveHorizontal(entity, platforms) {
-    for (const platform of platforms) {
-      if (!this.intersects(entity, platform)) continue;
+  resolveHorizontal(entity, solids) {
+    let hitWall = false;
+
+    for (const solid of solids) {
+      if (!this.intersects(entity, solid)) continue;
 
       if (entity.vx > 0) {
-        entity.x = platform.x - entity.width;
+        entity.x = solid.x - entity.width;
         entity.vx = 0;
+        hitWall = true;
       } else if (entity.vx < 0) {
-        entity.x = platform.x + platform.width;
+        entity.x = solid.x + solid.width;
         entity.vx = 0;
+        hitWall = true;
       }
     }
+
+    return hitWall;
   }
 
   /**
-   * Resolve vertical overlaps against solid platforms and update grounded state.
+   * Resolve vertical overlaps against solid platforms and static obstacles.
+   * Detects landing from above and prevents passing through solid surfaces.
    */
-  resolveVertical(entity, platforms) {
+  resolveVertical(entity, solids) {
+    const wasGrounded = entity.isGrounded;
     entity.isGrounded = false;
 
-    for (const platform of platforms) {
-      if (!this.intersects(entity, platform)) continue;
+    let landed = false;
+    let hitCeiling = false;
+    let landedPlatform = null;
 
-      if (entity.vy > 0) {
-        entity.y = platform.y - entity.height;
+    for (const solid of solids) {
+      if (!this.intersects(entity, solid)) continue;
+
+      if (entity.vy >= 0) {
+        entity.y = solid.y - entity.height;
         entity.vy = 0;
         entity.isGrounded = true;
+        landedPlatform = solid;
+        if (!wasGrounded) {
+          landed = true;
+        }
       } else if (entity.vy < 0) {
-        entity.y = platform.y + platform.height;
+        entity.y = solid.y + solid.height;
         entity.vy = 0;
+        hitCeiling = true;
       }
     }
+
+    return { landed, hitCeiling, landedPlatform };
   }
 
   /**
-   * Return the first active hazard overlapping the entity, or null.
+   * Edge-triggered hazard overlap check: returns a hazard only on initial contact
+   * to prevent unintended repeated collision events across consecutive frames.
    */
-  findHazardOverlap(entity, hazards) {
+  detectHazardContact(entity, hazards) {
+    let newContact = null;
+    const currentlyTouching = new Set();
+
     for (const hazard of hazards) {
       if (!hazard.active) continue;
       if (this.intersects(entity, hazard)) {
-        return hazard;
+        currentlyTouching.add(hazard.id);
+        if (!this._activeHazardIds.has(hazard.id) && !newContact) {
+          newContact = hazard;
+        }
       }
     }
-    return null;
+
+    this._activeHazardIds = currentlyTouching;
+    return newContact;
   }
 
   /**

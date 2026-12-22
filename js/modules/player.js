@@ -41,6 +41,7 @@ export class Player {
     this.jumpBufferTimer = 0;
     this.trail = [];
     this._trailSpawnTimer = 0;
+    this.landingSparks = [];
   }
 
   reset(spawn = { x: 100, y: 520 }) {
@@ -59,6 +60,7 @@ export class Player {
     this.jumpBufferTimer = 0;
     this.trail = [];
     this._trailSpawnTimer = 0;
+    this.landingSparks = [];
   }
 
   /**
@@ -134,6 +136,7 @@ export class Player {
     // Detect landing transition
     if (!this.wasGrounded && this.isGrounded) {
       this.landingTimer = 0.14;
+      this._spawnLandingSparks();
     }
 
     if (this.landingTimer > 0) {
@@ -175,6 +178,32 @@ export class Player {
         this.trail.splice(i, 1);
       }
     }
+
+    // Update landing spark particles
+    for (let i = this.landingSparks.length - 1; i >= 0; i--) {
+      const s = this.landingSparks[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.alpha -= dt * 3.8;
+      if (s.alpha <= 0) {
+        this.landingSparks.splice(i, 1);
+      }
+    }
+  }
+
+  _spawnLandingSparks() {
+    const cx = this.x + this.width / 2;
+    const footY = this.y + this.height;
+    for (let i = 0; i < 6; i++) {
+      const dir = i % 2 === 0 ? -1 : 1;
+      this.landingSparks.push({
+        x: cx + dir * (4 + Math.random() * 6),
+        y: footY - 2,
+        vx: dir * (45 + Math.random() * 75),
+        vy: -18 - Math.random() * 35,
+        alpha: 0.9,
+      });
+    }
   }
 
   /**
@@ -183,7 +212,20 @@ export class Player {
   render(ctx, elapsedTime = 0, platforms = []) {
     this._renderShadow(ctx, platforms);
     this._renderTrail(ctx);
+    this._renderLandingSparks(ctx);
     this._renderAstronaut(ctx, elapsedTime);
+  }
+
+  _renderLandingSparks(ctx) {
+    for (const s of this.landingSparks) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.alpha);
+      ctx.fillStyle = THEME.cyan;
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = THEME.cyanGlow;
+      ctx.fillRect(s.x - 1.5, s.y - 1.5, 3, 3);
+      ctx.restore();
+    }
   }
 
   _renderShadow(ctx, platforms) {

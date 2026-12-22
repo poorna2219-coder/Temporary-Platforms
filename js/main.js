@@ -29,6 +29,8 @@ class NeonVoidGame {
     this.hazards = new HazardManager();
     this.player = new Player();
     this.levels = new LevelManager();
+    this.fixedDt = 1 / 120;
+    this.physicsAccumulator = 0;
 
     this.ui = new UIManager(
       {
@@ -60,6 +62,8 @@ class NeonVoidGame {
   }
 
   loadSector(index) {
+    this.collision.resetContacts();
+    this.physicsAccumulator = 0;
     return this.levels.loadLevel(index, {
       platformManager: this.platforms,
       hazardManager: this.hazards,
@@ -140,56 +144,63 @@ class NeonVoidGame {
     this.platforms.update(dt, elapsedTime);
     this.hazards.update(dt, elapsedTime);
 
-    // 1. Apply input forces & gravity
-    this.player.updateInputAndForces(dt, this.input, this.physics);
+    // Fixed-timestep sub-stepping ensures frame-rate-independent physics & collision
+    this.physicsAccumulator += dt;
+    while (this.physicsAccumulator >= this.fixedDt) {
+      const stepDt = this.fixedDt;
+      this.physicsAccumulator -= stepDt;
 
-    // 2. Integrate X and resolve horizontal AABB collisions
-    this.physics.integrateX(this.player, dt);
-    this.collision.resolveHorizontal(this.player, collidablePlatforms);
+      // 1. Apply input forces & gravity
+      this.player.updateInputAndForces(stepDt, this.input, this.physics);
 
-    // 3. Integrate Y and resolve vertical AABB collisions
-    this.physics.integrateY(this.player, dt);
-    this.collision.resolveVertical(this.player, collidablePlatforms);
+      // 2. Integrate X and resolve horizontal AABB collisions
+      this.physics.integrateX(this.player, stepDt);
+      this.collision.resolveHorizontal(this.player, collidablePlatforms);
 
-    // Update animation state & glowing movement trail
-    this.player.updatePostCollision(dt);
+      // 3. Integrate Y and resolve vertical AABB collisions
+      this.physics.integrateY(this.player, stepDt);
+      this.collision.resolveVertical(this.player, collidablePlatforms);
 
-    // 4. Constrain to horizontal/top world edges and detect void fall
-    const fellIntoVoid = this.collision.constrainToBounds(
-      this.player,
-      COORDINATE_SYSTEM.width,
-      COORDINATE_SYSTEM.height
-    );
+      // Update animation state & glowing movement trail
+      this.player.updatePostCollision(stepDt);
 
-    if (fellIntoVoid) {
-      this.player.stability = 0;
-      this.stateManager.setState(GAME_STATES.GAME_OVER, {
-        sectorCode: level.code,
-        reason: 'Fell beyond the collapsing void boundary.',
-      });
-      return;
-    }
+      // 4. Constrain to horizontal/top world edges and detect void fall
+      const fellIntoVoid = this.collision.constrainToBounds(
+        this.player,
+        COORDINATE_SYSTEM.width,
+        COORDINATE_SYSTEM.height
+      );
 
-    // 5. Hazard overlap check
-    const hitHazard = this.collision.findHazardOverlap(
-      this.player,
-      this.hazards.getActiveHazards()
-    );
-    if (hitHazard) {
-      this.player.stability = 0;
-      this.stateManager.setState(GAME_STATES.GAME_OVER, {
-        sectorCode: level.code,
-        reason: 'Contacted an unstable dimensional rift.',
-      });
-      return;
-    }
+      if (fellIntoVoid) {
+        this.player.stability = 0;
+        this.stateManager.setState(GAME_STATES.GAME_OVER, {
+          sectorCode: level.code,
+          reason: 'Fell beyond the collapsing void boundary.',
+        });
+        return;
+      }
 
-    // 6. Sector exit portal check
-    if (this.collision.isInsidePortal(this.player, level.portal)) {
-      this.stateManager.setState(GAME_STATES.LEVEL_COMPLETE, {
-        sectorCode: level.code,
-      });
-      return;
+      // 5. Edge-triggered hazard overlap check
+      const hitHazard = this.collision.detectHazardContact(
+        this.player,
+        this.hazards.getActiveHazards()
+      );
+      if (hitHazard) {
+        this.player.stability = 0;
+        this.stateManager.setState(GAME_STATES.GAME_OVER, {
+          sectorCode: level.code,
+          reason: 'Contacted an unstable dimensional rift.',
+        });
+        return;
+      }
+
+      // 6. Sector exit portal check
+      if (this.collision.isInsidePortal(this.player, level.portal)) {
+        this.stateManager.setState(GAME_STATES.LEVEL_COMPLETE, {
+          sectorCode: level.code,
+        });
+        return;
+      }
     }
 
     this.ui.updateHud({
