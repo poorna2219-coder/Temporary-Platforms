@@ -97,18 +97,59 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 18px;
-  background: linear-gradient(180deg, rgba(4, 3, 12, 0.78) 0%, rgba(4, 3, 12, 0) 100%);
+  gap: 10px;
+  padding: 10px 14px;
   font-family: var(--font-mono);
-  font-size: clamp(11px, 1vw, 13px);
-  letter-spacing: 0.08em;
+  font-size: clamp(10px, 0.9vw, 12px);
+  letter-spacing: 0.06em;
   pointer-events: none;
 }
 
-.hud-group {
+.hud-glass {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(8, 6, 24, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  box-shadow:
+    0 0 14px rgba(0, 240, 255, 0.14),
+    inset 0 0 12px rgba(176, 38, 255, 0.12);
+}
+
+.hud-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-progress-track,
+.hud-energy-track {
+  width: clamp(46px, 5vw, 72px);
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(176, 38, 255, 0.35);
+}
+
+.hud-progress-fill,
+.hud-energy-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--purple), var(--cyan));
+  box-shadow: 0 0 8px var(--cyan-soft);
+  transition: width 0.12s linear;
+}
+
+.hud-energy-fill {
+  width: 100%;
+}
+
+.hud-energy-fill.low {
+  background: linear-gradient(90deg, var(--magenta), #ff6b9d);
 }
 
 .hud-tag {

@@ -33,6 +33,8 @@ class NeonVoidGame {
     this.physicsAccumulator = 0;
     this.levelTimer = null;
     this.activeCheckpoint = null;
+    this.score = 0;
+    this.deaths = 0;
 
     this.ui = new UIManager(
       {
@@ -83,16 +85,14 @@ class NeonVoidGame {
 
   startSector(index) {
     const level = this.loadSector(index);
+    if (index === 0) {
+      this.score = 0;
+      this.deaths = 0;
+    }
     this.stateManager.setState(GAME_STATES.PLAYING, {
       sectorCode: level.code,
     });
-    this.ui.updateHud({
-      sectorCode: level.code,
-      state: GAME_STATES.PLAYING,
-      stability: this.player.stability,
-      energyPercent: this.platforms.getEnergyPercent(),
-      lowEnergy: this.platforms.isLowEnergy(),
-    });
+    this._syncHud(level);
   }
 
   startNextSector() {
@@ -242,7 +242,9 @@ class NeonVoidGame {
 
       // Signature G0528 mechanic: each temporary platform supports only ONE landing
       if (verticalResult.landed && verticalResult.landedPlatform?.isTemporary) {
-        this.platforms.triggerTemporaryUse(verticalResult.landedPlatform);
+        if (this.platforms.triggerTemporaryUse(verticalResult.landedPlatform)) {
+          this.score += 100;
+        }
       }
 
       // Update animation state & glowing movement trail
@@ -256,6 +258,7 @@ class NeonVoidGame {
       );
 
       if (fellIntoVoid) {
+        this.deaths += 1;
         if (this.activeCheckpoint) {
           this.player.reset(this.activeCheckpoint);
           this.collision.resetContacts();
@@ -275,6 +278,7 @@ class NeonVoidGame {
         this.hazards.getActiveHazards()
       );
       if (hitHazard) {
+        this.deaths += 1;
         this._pendingDeathReason = 'Contacted an unstable dimensional hazard.';
         this.audio.playDenied();
         this.player.startDeath();
@@ -293,6 +297,7 @@ class NeonVoidGame {
       // 7. Sector exit portal check (supports single or dual destination targets)
       const portals = this.levels.getPortals();
       if (portals.some((portal) => this.collision.isInsidePortal(this.player, portal))) {
+        this.score += 500;
         this.stateManager.setState(GAME_STATES.LEVEL_COMPLETE, {
           sectorCode: level.code,
         });
@@ -300,12 +305,25 @@ class NeonVoidGame {
       }
     }
 
+    this._syncHud(level);
+  }
+
+  _syncHud(level) {
+    const portals = this.levels.getPortals();
+    const targetX = portals.length > 0 ? portals[0].x : 1180;
+    const startX = level.spawn?.x ?? 60;
+    const progress = (this.player.x - startX) / Math.max(1, targetX - startX);
+
     this.ui.updateHud({
       sectorCode: level.code,
-      state: GAME_STATES.PLAYING,
-      stability: this.player.stability,
       energyPercent: this.platforms.getEnergyPercent(),
       lowEnergy: this.platforms.isLowEnergy(),
+      score: this.score,
+      levelTimer: this.levelTimer,
+      createdCount: this.platforms.usageCount,
+      usedCount: this.platforms.usedCount,
+      deaths: this.deaths,
+      progress,
     });
   }
 

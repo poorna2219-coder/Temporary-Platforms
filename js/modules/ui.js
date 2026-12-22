@@ -11,9 +11,15 @@ export class UIManager {
 
     this.hudBar = document.getElementById('hud-bar');
     this.hudSector = document.getElementById('hud-sector');
-    this.hudState = document.getElementById('hud-state');
+    this.hudProgressFill = document.getElementById('hud-progress-fill');
+    this.hudProgressPct = document.getElementById('hud-progress-pct');
+    this.hudScore = document.getElementById('hud-score');
+    this.hudTimer = document.getElementById('hud-timer');
+    this.hudCreated = document.getElementById('hud-created');
+    this.hudUsed = document.getElementById('hud-used');
+    this.hudDeaths = document.getElementById('hud-deaths');
+    this.hudEnergyFill = document.getElementById('hud-energy-fill');
     this.hudEnergy = document.getElementById('hud-energy');
-    this.hudStability = document.getElementById('hud-stability');
 
     this.levelCompleteMeta = document.getElementById('level-complete-meta');
     this.gameOverMeta = document.getElementById('game-over-meta');
@@ -69,6 +75,7 @@ export class UIManager {
     this._bindButton('btn-back-credits', () => this.closeSubScreen());
 
     this._bindButton('btn-pause-hud', () => this.actions.onTogglePause?.());
+    this._bindButton('btn-restart-hud', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-resume', () => this.actions.onResume?.());
     this._bindButton('btn-restart-pause', () => this.actions.onRestart?.(), true);
     this._bindButton('btn-menu-pause', () => this.actions.onMainMenu?.());
@@ -237,20 +244,49 @@ export class UIManager {
     }
   }
 
-  updateHud({ sectorCode, state, stability, energyPercent, lowEnergy }) {
+  updateHud({
+    sectorCode,
+    energyPercent,
+    lowEnergy,
+    score = 0,
+    levelTimer = null,
+    createdCount = 0,
+    usedCount = 0,
+    deaths = 0,
+    progress = 0,
+  }) {
     if (sectorCode && this.hudSector) {
       this.hudSector.textContent = sectorCode;
     }
-    if (state && this.hudState) {
-      this.hudState.textContent = state;
+    if (this.hudScore) {
+      this.hudScore.textContent = String(score).padStart(4, '0');
+    }
+    if (this.hudTimer) {
+      this.hudTimer.textContent = typeof levelTimer === 'number' ? `${levelTimer.toFixed(1)}s` : '∞';
+      this.hudTimer.classList.toggle('hud-low-energy', typeof levelTimer === 'number' && levelTimer <= 10);
+    }
+    if (this.hudCreated) {
+      this.hudCreated.textContent = String(createdCount);
+    }
+    if (this.hudUsed) {
+      this.hudUsed.textContent = String(usedCount);
+    }
+    if (this.hudDeaths) {
+      this.hudDeaths.textContent = String(deaths);
+    }
+    if (this.hudProgressFill && this.hudProgressPct) {
+      const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
+      this.hudProgressFill.style.width = `${pct}%`;
+      this.hudProgressPct.textContent = `${pct}%`;
     }
     if (typeof energyPercent === 'number' && this.hudEnergy) {
       this.hudEnergy.textContent = `${energyPercent}%`;
       this.hudEnergy.classList.toggle('hud-low-energy', Boolean(lowEnergy));
       this.hudEnergy.classList.toggle('hud-cyan', !lowEnergy);
-    }
-    if (typeof stability === 'number' && this.hudStability) {
-      this.hudStability.textContent = `${Math.max(0, Math.round(stability))}%`;
+      if (this.hudEnergyFill) {
+        this.hudEnergyFill.style.width = `${Math.max(0, Math.min(100, energyPercent))}%`;
+        this.hudEnergyFill.classList.toggle('low', Boolean(lowEnergy));
+      }
     }
   }
 

@@ -17,7 +17,8 @@ export class PlatformManager {
     ];
     this.sizeIndex = 1; // Default: STANDARD
     this.maxCreationRange = 135; // px from player center
-    this.usageCount = 0;
+    this.usageCount = 0; // platforms created
+    this.usedCount = 0; // platforms successfully landed on
     this.previewState = null;
 
     this.difficulty = 'NORMAL';
@@ -78,6 +79,7 @@ export class PlatformManager {
     this.regenDelayTimer = 0;
     this.isRegenerating = false;
     this.usageCount = 0;
+    this.usedCount = 0;
     this.previewState = null;
     this.deniedFeedback = null;
   }
@@ -210,10 +212,12 @@ export class PlatformManager {
    * Each temporary platform supports only ONE successful landing.
    */
   triggerTemporaryUse(platform) {
-    if (!platform || !platform.isTemporary || platform.used) return;
+    if (!platform || !platform.isTemporary || platform.used) return false;
     platform.used = true;
     platform.disintegrating = true;
+    this.usedCount += 1;
     this._spawnParticles(platform, THEME.purple, 16, -65);
+    return true;
   }
 
   _triggerDenied(rect, label) {

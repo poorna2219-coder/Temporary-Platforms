@@ -22,19 +22,54 @@
       <div id="ui-layer" class="ui-layer">
         <!-- Top HUD bar (visible during PLAYING / PAUSED) -->
         <header id="hud-bar" class="hud-bar hidden">
-          <div class="hud-group">
-            <span class="hud-tag">SECTOR</span>
-            <span id="hud-sector" class="hud-value">01 // VOID GATE</span>
+          <div class="hud-glass hud-left">
+            <div class="hud-stat">
+              <span class="hud-tag">SECTOR</span>
+              <span id="hud-sector" class="hud-value">01 // FIRST DIMENSION</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-tag">PROGRESS</span>
+              <div class="hud-progress-track" aria-label="Level Progress">
+                <div id="hud-progress-fill" class="hud-progress-fill"></div>
+              </div>
+              <span id="hud-progress-pct" class="hud-value hud-cyan">0%</span>
+            </div>
           </div>
-          <div class="hud-group hud-center">
-            <span class="hud-tag">STATE</span>
-            <span id="hud-state" class="hud-value hud-cyan">PLAYING</span>
+
+          <div class="hud-glass hud-center">
+            <div class="hud-stat">
+              <span class="hud-tag">SCORE</span>
+              <span id="hud-score" class="hud-value hud-cyan">0000</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-tag">TIMER</span>
+              <span id="hud-timer" class="hud-value">--.-s</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-tag">CREATED</span>
+              <span id="hud-created" class="hud-value">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-tag">USED</span>
+              <span id="hud-used" class="hud-value">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-tag">DEATHS</span>
+              <span id="hud-deaths" class="hud-value">0</span>
+            </div>
           </div>
-          <div class="hud-group hud-right">
-            <span class="hud-tag">ENERGY</span>
-            <span id="hud-energy" class="hud-value hud-cyan">100%</span>
-            <span class="hud-tag">STABILITY</span>
-            <span id="hud-stability" class="hud-value">100%</span>
+
+          <div class="hud-glass hud-right">
+            <div class="hud-stat">
+              <span class="hud-tag">ENERGY</span>
+              <div class="hud-energy-track" aria-label="Platform Energy">
+                <div id="hud-energy-fill" class="hud-energy-fill"></div>
+              </div>
+              <span id="hud-energy" class="hud-value hud-cyan">100%</span>
+            </div>
+            <button id="btn-restart-hud" class="hud-icon-btn" type="button" title="Restart Sector">
+              ↻
+            </button>
             <button id="btn-pause-hud" class="hud-icon-btn" type="button" title="Pause (Esc / P)">
               II
             </button>
